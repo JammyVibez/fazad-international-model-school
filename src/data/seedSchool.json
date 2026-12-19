@@ -110,36 +110,511 @@
     }
   ],
   "results": [
-    { "id": "res1", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 17, "ca2": 16, "exam": 52 },
-    { "id": "res2", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 14, "exam": 48 },
-    { "id": "res3", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 17, "exam": 50 },
-    { "id": "res4", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 15, "exam": 44 },
-    { "id": "res5", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 18, "ca2": 17, "exam": 55 },
-    { "id": "res6", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 15, "exam": 47 },
-    { "id": "res7", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 18, "ca2": 17, "exam": 54 },
-    { "id": "res8", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 15, "exam": 49 },
-    { "id": "res9", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 16, "exam": 45 },
-    { "id": "res10", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 14, "exam": 43 },
-    { "id": "res11", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 17, "ca2": 16, "exam": 50 },
-    { "id": "res12", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 16, "exam": 48 },
-    { "id": "res13", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 13, "exam": 41 },
-    { "id": "res14", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 15, "exam": 44 },
-    { "id": "res15", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 13, "ca2": 14, "exam": 38 },
-    { "id": "res16", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 12, "ca2": 13, "exam": 40 },
-    { "id": "res17", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 15, "exam": 46 },
-    { "id": "res18", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 13, "ca2": 14, "exam": 42 }
+    {
+      "id": "res1",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "English Language",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 17,
+      "ca2": 16,
+      "exam": 52
+    },
+    {
+      "id": "res2",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "Mathematics",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 15,
+      "ca2": 14,
+      "exam": 48
+    },
+    {
+      "id": "res3",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "Basic Science",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 16,
+      "ca2": 17,
+      "exam": 50
+    },
+    {
+      "id": "res4",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "Social Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 14,
+      "ca2": 15,
+      "exam": 44
+    },
+    {
+      "id": "res5",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "Civic Education",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 18,
+      "ca2": 17,
+      "exam": 55
+    },
+    {
+      "id": "res6",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "subject": "Computer Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 16,
+      "ca2": 15,
+      "exam": 47
+    },
+    {
+      "id": "res7",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "English Language",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 18,
+      "ca2": 17,
+      "exam": 54
+    },
+    {
+      "id": "res8",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "Mathematics",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 16,
+      "ca2": 15,
+      "exam": 49
+    },
+    {
+      "id": "res9",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "Basic Science",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 15,
+      "ca2": 16,
+      "exam": 45
+    },
+    {
+      "id": "res10",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "Social Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 16,
+      "ca2": 14,
+      "exam": 43
+    },
+    {
+      "id": "res11",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "Civic Education",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 17,
+      "ca2": 16,
+      "exam": 50
+    },
+    {
+      "id": "res12",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "subject": "Computer Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 15,
+      "ca2": 16,
+      "exam": 48
+    },
+    {
+      "id": "res13",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "English Language",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 14,
+      "ca2": 13,
+      "exam": 41
+    },
+    {
+      "id": "res14",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "Mathematics",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 15,
+      "ca2": 15,
+      "exam": 44
+    },
+    {
+      "id": "res15",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "Basic Science",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 13,
+      "ca2": 14,
+      "exam": 38
+    },
+    {
+      "id": "res16",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "Social Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 12,
+      "ca2": 13,
+      "exam": 40
+    },
+    {
+      "id": "res17",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "Civic Education",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 14,
+      "ca2": 15,
+      "exam": 46
+    },
+    {
+      "id": "res18",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "subject": "Computer Studies",
+      "session": "2026/2027",
+      "term": "First Term",
+      "ca1": 13,
+      "ca2": 14,
+      "exam": 42
+    }
   ],
   "pins": [
-    { "id": "pin1", "code": "FZAD-RES-2026", "type": "result", "status": "active", "expires_at": "2027-12-31", "student_email": "", "order_id": null, "used_at": null },
-    { "id": "pin2", "code": "FZAD-ADM-2026", "type": "admission", "status": "active", "expires_at": "2027-12-31", "student_email": "", "order_id": null, "used_at": null },
-    { "id": "pin3", "code": "FZAD-RES-2025", "type": "result", "status": "used", "expires_at": "2026-12-31", "student_email": "", "order_id": null, "used_at": "2026-11-28T09:20:00.000Z" }
+    {
+      "id": "pin1",
+      "code": "FZAD-RES-2026",
+      "type": "result",
+      "status": "active",
+      "expires_at": "2027-12-31",
+      "student_email": "",
+      "order_id": null,
+      "used_at": null
+    },
+    {
+      "id": "pin2",
+      "code": "FZAD-ADM-2026",
+      "type": "admission",
+      "status": "active",
+      "expires_at": "2027-12-31",
+      "student_email": "",
+      "order_id": null,
+      "used_at": null
+    },
+    {
+      "id": "pin3",
+      "code": "FZAD-RES-2025",
+      "type": "result",
+      "status": "used",
+      "expires_at": "2026-12-31",
+      "student_email": "",
+      "order_id": null,
+      "used_at": "2026-11-28T09:20:00.000Z"
+    }
   ],
   "pinOrders": [],
   "products": [
-    { "id": "prod1", "name": "School Uniform Set (Junior)", "description": "Complete junior secondary uniform set: shirt, trousers and school tie.", "category": "Uniforms", "price": 12500, "stock": 40, "image_url": "", "is_active": true },
-    { "id": "prod2", "name": "Primary Mathematics Workbook", "description": "Termly mathematics workbook with worked examples and practice exercises.", "category": "Books", "price": 3200, "stock": 75, "image_url": "", "is_active": true },
-    { "id": "prod3", "name": "School Backpack", "description": "Durable navy school backpack with the FAZAD crest and padded straps.", "category": "Accessories", "price": 8500, "stock": 30, "image_url": "", "is_active": true },
-    { "id": "prod4", "name": "Exercise Book Pack (10)", "description": "Pack of ten ruled exercise books suitable for all classes.", "category": "Stationery", "price": 2800, "stock": 120, "image_url": "", "is_active": true }
+    {
+      "id": "prod1",
+      "name": "School Uniform Set (Junior)",
+      "description": "Complete junior secondary uniform set: shirt, trousers and school tie.",
+      "category": "Uniforms",
+      "price": 12500,
+      "stock": 40,
+      "image_url": "",
+      "is_active": true
+    },
+    {
+      "id": "prod2",
+      "name": "Primary Mathematics Workbook",
+      "description": "Termly mathematics workbook with worked examples and practice exercises.",
+      "category": "Books",
+      "price": 3200,
+      "stock": 75,
+      "image_url": "",
+      "is_active": true
+    },
+    {
+      "id": "prod3",
+      "name": "School Backpack",
+      "description": "Durable navy school backpack with the FAZAD crest and padded straps.",
+      "category": "Accessories",
+      "price": 8500,
+      "stock": 30,
+      "image_url": "",
+      "is_active": true
+    },
+    {
+      "id": "prod4",
+      "name": "Exercise Book Pack (10)",
+      "description": "Pack of ten ruled exercise books suitable for all classes.",
+      "category": "Stationery",
+      "price": 2800,
+      "stock": 120,
+      "image_url": "",
+      "is_active": true
+    }
   ],
-  "orders": []
+  "orders": [],
+  "attendance": [
+    {
+      "id": "att1",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "date": "2026-12-14",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-14T08:15:00.000Z"
+    },
+    {
+      "id": "att2",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "date": "2026-12-14",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-14T08:15:00.000Z"
+    },
+    {
+      "id": "att3",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "date": "2026-12-14",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-14T08:15:00.000Z"
+    },
+    {
+      "id": "att4",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "date": "2026-12-15",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-15T08:15:00.000Z"
+    },
+    {
+      "id": "att5",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "date": "2026-12-15",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-15T08:15:00.000Z"
+    },
+    {
+      "id": "att6",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "date": "2026-12-15",
+      "status": "absent",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-15T08:15:00.000Z"
+    },
+    {
+      "id": "att7",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "date": "2026-12-16",
+      "status": "late",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-16T08:15:00.000Z"
+    },
+    {
+      "id": "att8",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "date": "2026-12-16",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-16T08:15:00.000Z"
+    },
+    {
+      "id": "att9",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "date": "2026-12-16",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-16T08:15:00.000Z"
+    },
+    {
+      "id": "att10",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "date": "2026-12-17",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-17T08:15:00.000Z"
+    },
+    {
+      "id": "att11",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "date": "2026-12-17",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-17T08:15:00.000Z"
+    },
+    {
+      "id": "att12",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "date": "2026-12-17",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-17T08:15:00.000Z"
+    },
+    {
+      "id": "att13",
+      "admission_number": "FZ/2026/001",
+      "student_name": "Chinedu Okafor",
+      "class_level": "JSS 2A",
+      "date": "2026-12-18",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-18T08:15:00.000Z"
+    },
+    {
+      "id": "att14",
+      "admission_number": "FZ/2026/002",
+      "student_name": "Aisha Mohammed",
+      "class_level": "JSS 2A",
+      "date": "2026-12-18",
+      "status": "present",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-18T08:15:00.000Z"
+    },
+    {
+      "id": "att15",
+      "admission_number": "FZ/2026/003",
+      "student_name": "Emeka Adeyemi",
+      "class_level": "JSS 2A",
+      "date": "2026-12-18",
+      "status": "late",
+      "marked_by": "Ngozi Eze",
+      "created_at": "2026-12-18T08:15:00.000Z"
+    }
+  ],
+  "directMessages": [
+    {
+      "id": "dm5",
+      "sender_id": "demo-teacher",
+      "sender_name": "Ngozi Eze",
+      "sender_role": "teacher",
+      "recipient_id": "demo-admin",
+      "recipient_name": "Adaeze Okonkwo",
+      "subject": "JSS 2A attendance update",
+      "body": "Good morning ma. The JSS 2A register for this week is complete. Please review it before the assembly announcement.",
+      "is_read": false,
+      "created_at": "2026-12-18T17:05:00.000Z"
+    },
+    {
+      "id": "dm1",
+      "sender_id": "demo-admin",
+      "sender_name": "Adaeze Okonkwo",
+      "sender_role": "admin",
+      "recipient_id": "demo-teacher",
+      "recipient_name": "Ngozi Eze",
+      "subject": "First Term report deadline",
+      "body": "Please finish the JSS 2A score entries before Friday so the report cards can be reviewed and printed.",
+      "is_read": false,
+      "created_at": "2026-12-18T09:30:00.000Z"
+    },
+    {
+      "id": "dm2",
+      "sender_id": "demo-teacher",
+      "sender_name": "Ngozi Eze",
+      "sender_role": "teacher",
+      "recipient_id": "demo-student",
+      "recipient_name": "Chinedu Okafor",
+      "subject": "Mathematics revision",
+      "body": "Remember to revise fractions before the next class. Bring your workbook and show all working.",
+      "is_read": false,
+      "created_at": "2026-12-18T11:10:00.000Z"
+    },
+    {
+      "id": "dm3",
+      "sender_id": "demo-student",
+      "sender_name": "Chinedu Okafor",
+      "sender_role": "student",
+      "recipient_id": "demo-teacher",
+      "recipient_name": "Ngozi Eze",
+      "subject": "Question on the fractions assignment",
+      "body": "Good afternoon ma. Please explain question 7 on page 42 again in class.",
+      "is_read": false,
+      "created_at": "2026-12-18T16:45:00.000Z"
+    },
+    {
+      "id": "dm4",
+      "sender_id": "demo-admin",
+      "sender_name": "Adaeze Okonkwo",
+      "sender_role": "admin",
+      "recipient_id": "demo-editor",
+      "recipient_name": "Tunde Balogun",
+      "subject": "Website update for next term",
+      "body": "Please add the new term dates and the PTA meeting notice to the website before Monday.",
+      "is_read": true,
+      "created_at": "2026-12-17T13:20:00.000Z"
+    }
+  ]
 }

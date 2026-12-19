@@ -1,10 +1,14 @@
-export type Role = 'admin' | 'editor';
+export type Role = 'admin' | 'editor' | 'teacher' | 'student';
+export const STAFF_ROLES: Role[] = ['admin', 'editor'];
+export const PORTAL_ROLES: Role[] = ['teacher', 'student'];
 
 export interface Profile {
   id: string;
   email: string;
   fullName: string;
   role: Role;
+  admissionNumber?: string;
+  classLevel?: string;
   createdAt?: string;
 }
 
@@ -241,6 +245,7 @@ export interface Admission {
   phone: string;
   email: string;
   additional_info: string;
+  pin_code?: string | null;
   status: AdmissionStatus;
   created_at: string;
 }
@@ -426,3 +431,46 @@ export interface StoreOrder {
   status: StoreOrderStatus;
   created_at?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Portals, attendance, direct messages and ID cards
+// ---------------------------------------------------------------------------
+
+export type AttendanceStatus = 'present' | 'absent' | 'late';
+export const ATTENDANCE_STATUSES: AttendanceStatus[] = ['present', 'absent', 'late'];
+
+export interface AttendanceRecord {
+  id: string;
+  admission_number: string;
+  student_name: string;
+  class_level: string;
+  date: string;
+  status: AttendanceStatus;
+  marked_by: string;
+  created_at?: string;
+}
+
+export type AttendanceInput = Omit<AttendanceRecord, 'id' | 'created_at'> & { id?: string };
+
+export interface StudentSummary {
+  admission_number: string;
+  student_name: string;
+  class_level: string;
+}
+
+export interface DirectMessage {
+  id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_role: Role;
+  recipient_id: string;
+  recipient_name: string;
+  subject: string;
+  body: string;
+  is_read: boolean;
+  created_at?: string;
+}
+
+export const TERMS = ['First Term', 'Second Term', 'Third Term'];
+export const SESSIONS = ['2026/2027', '2025/2026'];
+export const CURRENT_SESSION = SESSIONS[0];

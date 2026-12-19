@@ -99,7 +99,11 @@ function overallGradeFromGpa(gpa: number): string {
  * Build a full report card from one student's rows and all class rows for the
  * same class, session and term. Classmates are grouped by admission number.
  */
-export function buildReportCard(studentRows: ResultRow[], classRows: ResultRow[]): ReportCardData | null {
+export function buildReportCard(
+  studentRows: ResultRow[],
+  classRows: ResultRow[],
+  attendance?: { present: number; absent: number; late: number },
+): ReportCardData | null {
   if (studentRows.length === 0) return null;
   const first = studentRows[0];
 
@@ -159,8 +163,7 @@ export function buildReportCard(studentRows: ResultRow[], classRows: ResultRow[]
     classLowest: classTotals.length ? Math.min(...classTotals) : total,
     classHighest: classTotals.length ? Math.max(...classTotals) : total,
     classSize,
-    // Attendance is not stored yet; the checker shows a clear dash instead of fake numbers.
-    attendance: { present: 0, absent: 0, late: 0 },
+    attendance: attendance ?? { present: 0, absent: 0, late: 0 },
     conduct: 'Good',
     title: reportTitleForTerm(first.term),
   };

@@ -8,6 +8,8 @@ import {
   Clock,
   FileText,
   GraduationCap,
+  KeyRound,
+  LockKeyhole,
   MessageCircle,
   Phone,
   Send,
@@ -23,7 +25,8 @@ import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
-import { submitAdmission } from '../lib/api';
+import { submitAdmissionWithPin, validateAdmissionPin } from '../lib/schoolApi';
+import { isSupabaseConfigured } from '../lib/supabase';
 import { getErrorMessage, phoneToTel, todayISO, whatsappLink } from '../lib/utils';
 import { hasErrors, validateAdmission, type FieldErrors } from '../lib/validation';
 import type { AdmissionPayload } from '../types';
@@ -50,6 +53,10 @@ export function AdmissionsPage() {
   const [success, setSuccess] = useState<{ id: string; name: string; className: string; phone: string } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
+  const [pin, setPin] = useState('');
+  const [unlockedPin, setUnlockedPin] = useState('');
+  const [pinChecking, setPinChecking] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const setField = <K extends keyof AdmissionPayload>(field: K, value: AdmissionPayload[K]) => {
@@ -63,8 +70,31 @@ export function AdmissionsPage() {
     setServerError(null);
   };
 
+  const handleUnlock = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPinError(null);
+    if (!pin.trim()) {
+      setPinError('Enter the admission PIN issued by the school.');
+      return;
+    }
+    setPinChecking(true);
+    try {
+      const result = await validateAdmissionPin(pin);
+      setUnlockedPin(result.code);
+      setPin(result.code);
+    } catch (error) {
+      setPinError(getErrorMessage(error));
+    } finally {
+      setPinChecking(false);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!unlockedPin) {
+      setServerError('Unlock the form with an admission PIN first.');
+      return;
+    }
     if (honeypot) {
       setSuccess({ id: 'FZ-REF', name: values.student_name, className: values.class_applying, phone: values.phone });
       return;
@@ -90,7 +120,7 @@ export function AdmissionsPage() {
         email: values.email.trim().toLowerCase(),
         additional_info: values.additional_info.trim(),
       };
-      const result = await submitAdmission(payload);
+      const result = await submitAdmissionWithPin(payload, unlockedPin);
       setSuccess({
         id: result.id,
         name: payload.student_name,
@@ -99,6 +129,8 @@ export function AdmissionsPage() {
       });
       setValues(EMPTY_FORM);
       setErrors({});
+      setPin('');
+      setUnlockedPin('');
     } catch (error) {
       setServerError(getErrorMessage(error));
     } finally {
@@ -323,7 +355,7 @@ export function AdmissionsPage() {
                   <strong>{success.id}</strong>
                 </div>
                 <div className="form-success__actions">
-                  <button type="button" className="btn btn--navy" onClick={() => setSuccess(null)}>
+                  <button type="button" className="btn btn--navy" onClick={() => { setSuccess(null); setPinError(null); setServerError(null); }}>
                     Submit Another Enquiry
                   </button>
                   <Link to="/" className="btn btn--outline-navy">
@@ -331,11 +363,72 @@ export function AdmissionsPage() {
                   </Link>
                 </div>
               </div>
+            ) : !unlockedPin ? (
+              <form className="form admission-pin-gate" onSubmit={handleUnlock} noValidate>
+                <div className="form__header">
+                  <span className="admission-pin-gate__icon" aria-hidden="true"><LockKeyhole size={24} /></span>
+                  <h3>Enter Admission PIN</h3>
+                  <p>The admission form is protected. Enter the admission PIN issued by the school office to unlock it.</p>
+                </div>
+                {pinError && (
+                  <Alert tone="error" title="Could not unlock the form">
+                    {pinError}
+                  </Alert>
+                )}
+                <div className="field field--full">
+                  <label htmlFor="admission-pin">Admission PIN <span className="req">*</span></label>
+                  <div className="input-with-icon">
+                    <KeyRound size={17} aria-hidden="true" />
+                    <input
+                      id="admission-pin"
+                      type="text"
+                      value={pin}
+                      onChange={(event) => setPin(event.target.value.toUpperCase())}
+                      placeholder="e.g. FZAD-ADM-XXXX-XXXX"
+                      autoComplete="off"
+                      aria-invalid={Boolean(pinError)}
+                    />
+                  </div>
+                  <p className="field-hint">Each admission PIN can be used for one application. A PIN is marked used after the form is submitted.</p>
+                </div>
+                <button type="submit" className="btn btn--gold btn--lg btn--block" disabled={pinChecking}>
+                  {pinChecking ? (
+                    <><Spinner /> Checking PIN…</>
+                  ) : (
+                    <><LockKeyhole size={18} aria-hidden="true" /> Unlock Admission Form</>
+                  )}
+                </button>
+                <div className="checker-links">
+                  <Link to="/pin-shop" className="btn btn--outline-navy btn--sm">
+                    Request an Admission PIN
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <Link to="/contact" className="text-link">Contact the school office</Link>
+                </div>
+                {!isSupabaseConfigured && (
+                  <div className="demo-tip">
+                    <strong>Preview demo PIN</strong>
+                    <p>Admission PIN: <code>FZAD-ADM-2026</code></p>
+                    <p className="demo-tip__note">A PIN is marked used after a successful submission. Create a new PIN in Admin → PIN Codes to test again.</p>
+                  </div>
+                )}
+              </form>
             ) : (
               <form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>
                 <div className="form__header">
                   <h3>Admission Enquiry Form</h3>
                   <p>Fields marked with <span className="req">*</span> are required.</p>
+                </div>
+                <div className="admission-pin-applied" role="status">
+                  <ShieldCheck size={17} aria-hidden="true" />
+                  <span>Admission PIN <strong>{unlockedPin}</strong> applied</span>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => { setUnlockedPin(''); setPin(''); setPinError(null); setServerError(null); }}
+                  >
+                    Use a different PIN
+                  </button>
                 </div>
 
                 {serverError && (

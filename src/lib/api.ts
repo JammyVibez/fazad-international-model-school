@@ -22,6 +22,7 @@ import {
   updateDemoProfileRole,
   writeDemo,
 } from './demoStore';
+import { mapRole } from './roles';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { getErrorMessage, sortPosts } from './utils';
 
@@ -372,7 +373,9 @@ function mapProfile(row: Record<string, unknown>): Profile {
     id: String(row.id),
     email: String(row.email ?? ''),
     fullName: String(row.full_name ?? ''),
-    role: (row.role === 'admin' ? 'admin' : 'editor') as Role,
+    role: mapRole(row.role),
+    admissionNumber: row.admission_number ? String(row.admission_number) : undefined,
+    classLevel: row.class_level ? String(row.class_level) : undefined,
     createdAt: row.created_at ? String(row.created_at) : undefined,
   };
 }

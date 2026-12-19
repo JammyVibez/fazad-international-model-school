@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { DEMO_ACCOUNTS, getDemoSession, initDemoStore, setDemoSession } from '../lib/demoStore';
+import { mapRole } from '../lib/roles';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Role } from '../types';
 
@@ -16,13 +17,15 @@ export interface AuthUser {
   email: string;
   fullName: string;
   role: Role;
+  admissionNumber?: string;
+  classLevel?: string;
 }
 
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   isDemo: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<AuthUser>;
   signOut: () => Promise<void>;
 }
 
@@ -54,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, email, full_name, role')
+        .select('id, email, full_name, role, admission_number, class_level')
         .eq('id', authUser.id)
         .maybeSingle();
       if (error) console.error('Profile lookup failed:', error.message);
@@ -62,14 +65,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return {
           id: String(data.id),
           email: String(data.email || authUser.email || ''),
-          fullName: String(data.full_name || authUser.email || 'Staff member'),
-          role: data.role === 'admin' ? 'admin' : 'editor',
+          fullName: String(data.full_name || authUser.email || 'Member'),
+          role: mapRole(data.role),
+          admissionNumber: data.admission_number ? String(data.admission_number) : undefined,
+          classLevel: data.class_level ? String(data.class_level) : undefined,
         };
       }
       return {
         id: authUser.id,
         email: authUser.email ?? '',
-        fullName: String(authUser.user_metadata?.full_name ?? authUser.email ?? 'Staff member'),
+        fullName: String(authUser.user_metadata?.full_name ?? authUser.email ?? 'Member'),
         role: 'editor',
       };
     },
@@ -126,14 +131,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!account) throw new Error('The email or password is incorrect.');
         setDemoSession(account.profile.id);
         setUser(account.profile);
-        return;
+        return account.profile;
       }
       const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) throw new Error(friendlyAuthError(error.message));
       if (data.user) {
         const profile = await loadProfile(data.user);
         setUser(profile);
+        return profile;
       }
+      throw new Error('Sign-in did not return a user profile.');
     },
     [loadProfile],
   );

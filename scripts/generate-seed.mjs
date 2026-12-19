@@ -87,6 +87,15 @@ sql += school.results
   .join(',\n');
 sql += `\non conflict (id) do update set\n  admission_number = excluded.admission_number, student_name = excluded.student_name, class_level = excluded.class_level, subject = excluded.subject, session = excluded.session, term = excluded.term, ca1 = excluded.ca1, ca2 = excluded.ca2, exam = excluded.exam;\n\n`;
 
+sql += 'insert into public.attendance (id, admission_number, student_name, class_level, date, status, marked_by, created_at) values\n';
+sql += (school.attendance ?? [])
+  .map(
+    (a) =>
+      `  (${q(a.id)}, ${q(a.admission_number)}, ${q(a.student_name)}, ${q(a.class_level)}, ${q(a.date)}::date, ${q(a.status)}, ${q(a.marked_by)}, ${a.created_at ? q(a.created_at) + '::timestamptz' : 'now()'})`,
+  )
+  .join(',\n');
+sql += `\non conflict (id) do update set\n  admission_number = excluded.admission_number, student_name = excluded.student_name, class_level = excluded.class_level, date = excluded.date, status = excluded.status, marked_by = excluded.marked_by;\n\n`;
+
 sql += 'insert into public.issued_pins (id, code, type, status, expires_at, student_email, order_id, used_at) values\n';
 sql += school.pins
   .map(
@@ -105,9 +114,18 @@ sql += school.products
   .join(',\n');
 sql += `\non conflict (id) do update set\n  name = excluded.name, description = excluded.description, category = excluded.category, price = excluded.price, stock = excluded.stock, image_url = excluded.image_url, is_active = excluded.is_active;\n\n`;
 
-sql += '-- Promote your first administrator after creating the user in Authentication > Users:\n-- update public.profiles set role = \'admin\' where email = \'your-admin@email.com\';\n';
+sql += 'insert into public.direct_messages (id, sender_id, sender_name, sender_role, recipient_id, recipient_name, subject, body, is_read, created_at) values\n';
+sql += (school.directMessages ?? [])
+  .map(
+    (m) =>
+      `  (${q(m.id)}, ${q(m.sender_id)}, ${q(m.sender_name)}, ${q(m.sender_role)}, ${q(m.recipient_id)}, ${q(m.recipient_name)}, ${q(m.subject)}, ${q(m.body)}, ${m.is_read ? 'true' : 'false'}, ${m.created_at ? q(m.created_at) + '::timestamptz' : 'now()'})`,
+  )
+  .join(',\n');
+sql += `\non conflict (id) do update set\n  sender_name = excluded.sender_name, sender_role = excluded.sender_role, recipient_name = excluded.recipient_name, subject = excluded.subject, body = excluded.body, is_read = excluded.is_read;\n\n`;
+
+sql += '-- Promote your first administrator after creating the user in Authentication > Users:\n-- update public.profiles set role = \'admin\' where email = \'your-admin@email.com\';\n-- Teacher account: update public.profiles set role = \'teacher\', class_level = \'JSS 2A\' where email = \'teacher@email.com\';\n-- Student account: update public.profiles set role = \'student\', admission_number = \'FZ/2026/001\', class_level = \'JSS 2A\' where email = \'student@email.com\';\n';
 
 writeFileSync(resolve('supabase/seed.sql'), sql);
 console.log(
-  `Wrote supabase/seed.sql (${gallery.length} gallery items, ${posts.length} posts, ${school.notices.length} notices, ${school.resources.length} resources, ${school.assignments.length} assignments, ${school.results.length} results, ${school.pins.length} pins, ${school.products.length} products)`,
+  `Wrote supabase/seed.sql (${gallery.length} gallery items, ${posts.length} posts, ${school.notices.length} notices, ${school.resources.length} resources, ${school.assignments.length} assignments, ${school.results.length} results, ${(school.attendance ?? []).length} attendance records, ${(school.directMessages ?? []).length} direct messages, ${school.pins.length} pins, ${school.products.length} products)`,
 );

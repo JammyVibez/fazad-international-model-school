@@ -67,6 +67,34 @@ const AdminPinsPage = lazy(() => import('./admin/AdminPinsPage').then((module) =
 const AdminMarketplacePage = lazy(() =>
   import('./admin/AdminMarketplacePage').then((module) => ({ default: module.AdminMarketplacePage })),
 );
+const AdminAttendancePage = lazy(() =>
+  import('./admin/AdminAttendancePage').then((module) => ({ default: module.AdminAttendancePage })),
+);
+const AdminIdCardsPage = lazy(() =>
+  import('./admin/AdminIdCardsPage').then((module) => ({ default: module.AdminIdCardsPage })),
+);
+const AdminInboxPage = lazy(() =>
+  import('./admin/AdminInboxPage').then((module) => ({ default: module.AdminInboxPage })),
+);
+const PortalLayout = lazy(() => import('./portal/PortalLayout').then((module) => ({ default: module.PortalLayout })));
+const PortalDashboardPage = lazy(() =>
+  import('./portal/PortalDashboardPage').then((module) => ({ default: module.PortalDashboardPage })),
+);
+const PortalAttendancePage = lazy(() =>
+  import('./portal/PortalAttendancePage').then((module) => ({ default: module.PortalAttendancePage })),
+);
+const PortalResultsPage = lazy(() =>
+  import('./portal/PortalResultsPage').then((module) => ({ default: module.PortalResultsPage })),
+);
+const PortalAssignmentsPage = lazy(() =>
+  import('./portal/PortalAssignmentsPage').then((module) => ({ default: module.PortalAssignmentsPage })),
+);
+const PortalIdCardsPage = lazy(() =>
+  import('./portal/PortalIdCardsPage').then((module) => ({ default: module.PortalIdCardsPage })),
+);
+const PortalMessagesPage = lazy(() =>
+  import('./portal/PortalMessagesPage').then((module) => ({ default: module.PortalMessagesPage })),
+);
 
 export default function App() {
   return (
@@ -94,11 +122,29 @@ export default function App() {
               </Route>
 
               <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/portal/login" element={<AdminLoginPage />} />
+
+              <Route
+                path="/portal"
+                element={
+                  <RequireAuth roles={['teacher', 'student']}>
+                    <PortalLayout />
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<PortalDashboardPage />} />
+                <Route path="attendance" element={<PortalAttendancePage />} />
+                <Route path="results" element={<PortalResultsPage />} />
+                <Route path="assignments" element={<PortalAssignmentsPage />} />
+                <Route path="id-cards" element={<PortalIdCardsPage />} />
+                <Route path="messages" element={<PortalMessagesPage />} />
+                <Route path="*" element={<Navigate to="/portal" replace />} />
+              </Route>
 
               <Route
                 path="/admin"
                 element={
-                  <RequireAuth>
+                  <RequireAuth roles={['admin', 'editor']}>
                     <AdminLayout />
                   </RequireAuth>
                 }
@@ -110,6 +156,23 @@ export default function App() {
                 <Route path="statistics" element={<AdminStatisticsPage />} />
                 <Route path="notices" element={<AdminNoticesPage />} />
                 <Route path="elearning" element={<AdminElearningPage />} />
+                <Route
+                  path="attendance"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminAttendancePage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="id-cards"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminIdCardsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route path="inbox" element={<AdminInboxPage />} />
                 <Route
                   path="results"
                   element={

@@ -28,6 +28,8 @@ export const DEMO_KEYS = {
   pinOrders: `${PREFIX}pinOrders`,
   products: `${PREFIX}products`,
   orders: `${PREFIX}orders`,
+  attendance: `${PREFIX}attendance`,
+  directMessages: `${PREFIX}directMessages`,
   session: `${PREFIX}session`,
 };
 
@@ -50,6 +52,29 @@ export const DEMO_ACCOUNTS: Array<{ email: string; password: string; profile: Pr
       email: 'editor@fazadschool.ng',
       fullName: 'Tunde Balogun',
       role: 'editor',
+    },
+  },
+  {
+    email: 'teacher@fazadschool.ng',
+    password: 'Teacher@2026',
+    profile: {
+      id: 'demo-teacher',
+      email: 'teacher@fazadschool.ng',
+      fullName: 'Ngozi Eze',
+      role: 'teacher',
+      classLevel: 'JSS 2A',
+    },
+  },
+  {
+    email: 'student@fazadschool.ng',
+    password: 'Student@2026',
+    profile: {
+      id: 'demo-student',
+      email: 'student@fazadschool.ng',
+      fullName: 'Chinedu Okafor',
+      role: 'student',
+      admissionNumber: 'FZ/2026/001',
+      classLevel: 'JSS 2A',
     },
   },
 ];
@@ -89,11 +114,12 @@ export function initDemoStore(): void {
   if (!localStorage.getItem(DEMO_KEYS.messages)) {
     writeDemo(DEMO_KEYS.messages, [] as ContactMessage[]);
   }
-  if (!localStorage.getItem(DEMO_KEYS.profiles)) {
-    writeDemo(
-      DEMO_KEYS.profiles,
-      DEMO_ACCOUNTS.map((account) => account.profile),
-    );
+  const existingProfiles = readDemo<Profile[]>(DEMO_KEYS.profiles, []);
+  const missingProfiles = DEMO_ACCOUNTS.map((account) => account.profile).filter(
+    (profile) => !existingProfiles.some((item) => item.id === profile.id),
+  );
+  if (missingProfiles.length > 0 || !localStorage.getItem(DEMO_KEYS.profiles)) {
+    writeDemo(DEMO_KEYS.profiles, [...existingProfiles, ...missingProfiles]);
   }
   const schoolSeed: Record<string, unknown> = {
     notices: seedSchool.notices,
@@ -104,6 +130,8 @@ export function initDemoStore(): void {
     pinOrders: seedSchool.pinOrders,
     products: seedSchool.products,
     orders: seedSchool.orders,
+    attendance: seedSchool.attendance,
+    directMessages: seedSchool.directMessages,
   };
   for (const [name, seed] of Object.entries(schoolSeed)) {
     const key = DEMO_KEYS[name as keyof typeof DEMO_KEYS];

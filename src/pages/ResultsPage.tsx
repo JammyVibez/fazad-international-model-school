@@ -8,7 +8,8 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
-import { checkResultWithPin } from '../lib/schoolApi';
+import { checkResultWithPin, fetchAttendance } from '../lib/schoolApi';
+import { attendanceForStudent, attendanceSummary } from '../lib/attendance';
 import { buildReportCard, type ReportCardData } from '../lib/results';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { getErrorMessage } from '../lib/utils';
@@ -43,7 +44,10 @@ export function ResultsPage() {
     setSubmitting(true);
     try {
       const response = await checkResultWithPin(pin, admissionNumber, session, term);
-      const card = buildReportCard(response.rows, response.class_rows);
+      const attendance = !isSupabaseConfigured
+        ? attendanceSummary(attendanceForStudent(await fetchAttendance(), response.student.admission_number))
+        : undefined;
+      const card = buildReportCard(response.rows, response.class_rows, attendance);
       if (!card) throw new Error('No results were found for these details.');
       setReport(card);
       window.setTimeout(() => reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);

@@ -3,7 +3,15 @@ import { useSiteData } from '../context/DataContext';
 import { formatDate, todayISO } from '../lib/utils';
 import type { ReportCardData } from '../lib/results';
 
-export function ReportCard({ data, onClose }: { data: ReportCardData; onClose?: () => void }) {
+export function ReportCard({
+  data,
+  onClose,
+  showActions = true,
+}: {
+  data: ReportCardData;
+  onClose?: () => void;
+  showActions?: boolean;
+}) {
   const { content } = useSiteData();
   const logo = content.school.logoUrl || '/logo.png';
   const hasAttendance = data.attendance.present + data.attendance.absent + data.attendance.late > 0;
@@ -13,18 +21,20 @@ export function ReportCard({ data, onClose }: { data: ReportCardData; onClose?: 
 
   return (
     <div className="report-shell">
-      <div className="report-actions no-print">
-        <button type="button" className="btn btn--navy" onClick={() => window.print()}>
-          <Printer size={17} aria-hidden="true" />
-          Print / Save as PDF
-        </button>
-        {onClose && (
-          <button type="button" className="btn btn--outline-navy" onClick={onClose}>
-            <X size={17} aria-hidden="true" />
-            Close
+      {showActions && (
+        <div className="report-actions no-print">
+          <button type="button" className="btn btn--navy" onClick={() => window.print()}>
+            <Printer size={17} aria-hidden="true" />
+            Print / Save as PDF
           </button>
-        )}
-      </div>
+          {onClose && (
+            <button type="button" className="btn btn--outline-navy" onClick={onClose}>
+              <X size={17} aria-hidden="true" />
+              Close
+            </button>
+          )}
+        </div>
+      )}
 
       <article className="sheet" aria-label={`Report card for ${data.studentName}`}>
         <span className="sheet__frame sheet__frame--gold" aria-hidden="true" />

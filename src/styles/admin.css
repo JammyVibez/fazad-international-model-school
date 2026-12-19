@@ -2916,3 +2916,512 @@
     padding: 12px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Portals, attendance, internal mail and ID cards
+   -------------------------------------------------------------------------- */
+
+.result-student-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.result-student-cell input {
+  margin-top: 3px;
+  accent-color: var(--navy-700);
+  width: 16px;
+  height: 16px;
+}
+
+.portal-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.portal-quick-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid #e1e8f1;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy-800);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.portal-quick-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(195, 154, 62, 0.55);
+  box-shadow: var(--shadow-sm);
+}
+
+.portal-quick-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border-radius: 7px;
+  background: #fbf3e1;
+  color: #8a6419;
+}
+
+.portal-quick-card strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy-800);
+}
+
+.portal-quick-card p {
+  margin: 6px 0 14px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+
+.portal-quick-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--navy-700);
+}
+
+/* Attendance */
+
+.attendance-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.attendance-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 0;
+}
+
+.attendance-toolbar__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.attendance-toolbar__field label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.attendance-toolbar__field input,
+.attendance-toolbar__field select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--white);
+  font: inherit;
+  font-size: 0.84rem;
+  color: var(--navy-800);
+}
+
+.attendance-toolbar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.attendance-toolbar__summary strong {
+  color: var(--navy-800);
+  font-size: 0.92rem;
+}
+
+.attendance-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.attendance-option {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: var(--white);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.attendance-option:hover {
+  border-color: var(--navy-400);
+  color: var(--navy-700);
+}
+
+.attendance-option--present.is-active {
+  background: #e6f6ee;
+  border-color: #9fd4b8;
+  color: #17603e;
+}
+
+.attendance-option--late.is-active {
+  background: #fbf3e1;
+  border-color: #e3c98f;
+  color: #7b5a0e;
+}
+
+.attendance-option--absent.is-active {
+  background: #fdeceb;
+  border-color: #efb4ae;
+  color: #9b2c22;
+}
+
+.attendance-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.attendance-pill--present {
+  background: #e6f6ee;
+  color: #17603e;
+}
+
+.attendance-pill--late {
+  background: #fbf3e1;
+  color: #7b5a0e;
+}
+
+.attendance-pill--absent {
+  background: #fdeceb;
+  color: #9b2c22;
+}
+
+.attendance-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.attendance-marked-by {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Internal mail */
+
+.mail-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.mail-layout > .alert {
+  grid-column: 1 / -1;
+}
+
+.mail-compose .admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mail-tabs {
+  margin: 0 !important;
+  padding: 0 18px !important;
+  border-bottom: 1px solid var(--line);
+}
+
+.mail-tabs .admin-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mail-item {
+  border: 1px solid #e1e8f1;
+  border-radius: 7px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.mail-item.is-unread {
+  border-color: rgba(195, 154, 62, 0.65);
+  background: #fffdf7;
+}
+
+.mail-item__summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mail-item__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--navy-800);
+  color: var(--gold-300);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.mail-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mail-item__text strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: var(--navy-800);
+}
+
+.mail-item__text em {
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: #eef4fa;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy-700);
+}
+
+.mail-item__subject {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy-700);
+}
+
+.mail-item__meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.mail-item__dot {
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--gold-500);
+}
+
+.mail-item__body {
+  padding: 0 14px 14px 62px;
+}
+
+.mail-item__body p {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #f6f8fb;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--navy-800);
+  white-space: pre-wrap;
+}
+
+.mail-item__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Portal assignments and report/ID previews */
+
+.portal-assignment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.portal-assignment-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid #e1e8f1;
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.portal-assignment-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6419;
+}
+
+.portal-assignment-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--navy-800);
+}
+
+.portal-assignment-card p {
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--muted);
+  flex: 1;
+  white-space: pre-wrap;
+}
+
+.portal-assignment-card footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--navy-700);
+}
+
+.portal-id-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 34px 20px;
+  border: 1px solid #e1e8f1;
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.portal-id-preview__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.portal-id-preview__actions p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.portal-report-wrap {
+  padding: 20px 12px;
+  border-radius: 10px;
+  background: #e9eef5;
+  overflow-x: auto;
+}
+
+.id-card-manager__intro {
+  margin: 0 0 18px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.id-card-manager .admin-toolbar {
+  margin-bottom: 18px;
+}
+
+/* Remove the double bottom margin inside the portal mail page */
+.mail-layout .admin-card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1080px) {
+  .mail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-assignment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-toolbar__summary {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-toolbar {
+    align-items: stretch;
+  }
+
+  .attendance-toolbar__field,
+  .attendance-toolbar__field input,
+  .attendance-toolbar__field select,
+  .attendance-toolbar > .btn {
+    width: 100%;
+  }
+
+  .attendance-toolbar > .btn {
+    justify-content: center;
+  }
+
+  .mail-item__body {
+    padding-left: 14px;
+  }
+}

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Award, BookOpen, Layers, Pencil, Plus, Printer, Search, Trash2, TrendingUp, Users, X } from 'lucide-react';
+import { Award, BookOpen, FileText, Layers, Pencil, Plus, Printer, Search, Trash2, TrendingUp, Users, X } from 'lucide-react';
 import { Alert } from '../components/Alert';
+import { BulkReportCards } from '../components/BulkReportCards';
 import { ReportCard } from '../components/ReportCard';
 import { Spinner } from '../components/Spinner';
+import { attendanceForStudent, attendanceSummary, normalizeAdmission } from '../lib/attendance';
 import { buildReportCard, gradeFor, resultTotal, type ReportCardData } from '../lib/results';
-import { deleteResult, fetchResults, saveResult } from '../lib/schoolApi';
+import { deleteResult, fetchAttendance, fetchResults, saveResult } from '../lib/schoolApi';
 import { getErrorMessage } from '../lib/utils';
-import { SCHOOL_CLASSES, type ResultRow } from '../types';
+import { SCHOOL_CLASSES, type AttendanceRecord, type ResultRow } from '../types';
 import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader, ConfirmDialog } from './AdminUi';
 
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
@@ -53,12 +55,17 @@ export function AdminResultsPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResultRow | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [preview, setPreview] = useState<ReportCardData | null>(null);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+  const [bulkCards, setBulkCards] = useState<ReportCardData[] | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setRows(await fetchResults());
+      const [nextRows, nextAttendance] = await Promise.all([fetchResults(), fetchAttendance()]);
+      setRows(nextRows);
+      setAttendance(nextAttendance);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -75,6 +82,10 @@ export function AdminResultsPage() {
     const timer = window.setTimeout(() => setSuccess(null), 5000);
     return () => window.clearTimeout(timer);
   }, [success]);
+
+  useEffect(() => {
+    setSelectedKeys(new Set());
+  }, [classFilter, sessionFilter, termFilter]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -192,12 +203,47 @@ export function AdminResultsPage() {
     }
   };
 
+  const studentKey = (row: Pick<ResultRow, 'admission_number' | 'class_level' | 'session' | 'term'>) =>
+    `${row.admission_number}|${row.class_level}|${row.session}|${row.term}`;
+
+  const filteredStudents = useMemo(() => {
+    const seen = new Map<string, { key: string; name: string; admission: string; className: string }>();
+    for (const row of filtered) {
+      const key = studentKey(row);
+      if (!seen.has(key)) {
+        seen.set(key, {
+          key,
+          name: row.student_name,
+          admission: row.admission_number,
+          className: row.class_level,
+        });
+      }
+    }
+    return [...seen.values()];
+  }, [filtered]);
+
+  const toggleStudent = (key: string) => {
+    setSelectedKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const cardFor = (admissionNumber: string, classLevel: string, session: string, term: string): ReportCardData | null => {
+    const matches = rows.filter(
+      (item) => normalizeAdmission(item.admission_number) === normalizeAdmission(admissionNumber) && item.session === session && item.term === term,
+    );
+    if (matches.length === 0) return null;
+    const studentRows = [...matches].sort((a, b) => a.subject.localeCompare(b.subject));
+    const classRows = rows.filter((item) => item.class_level === classLevel && item.session === session && item.term === term);
+    const attendanceRows = attendanceForStudent(attendance, admissionNumber);
+    return buildReportCard(studentRows, classRows, attendanceRows.length ? attendanceSummary(attendanceRows) : undefined);
+  };
+
   const openReport = (row: ResultRow) => {
-    const studentRows = rows
-      .filter((item) => item.admission_number === row.admission_number && item.session === row.session && item.term === row.term)
-      .sort((a, b) => a.subject.localeCompare(b.subject));
-    const classRows = rows.filter((item) => item.class_level === row.class_level && item.session === row.session && item.term === row.term);
-    const card = buildReportCard(studentRows, classRows);
+    const card = cardFor(row.admission_number, row.class_level, row.session, row.term);
     if (!card) {
       setError('No result rows were found for this report card.');
       return;
@@ -206,15 +252,35 @@ export function AdminResultsPage() {
     window.setTimeout(() => document.getElementById('report-preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
 
+  const openBulkReports = () => {
+    const keys = selectedKeys.size > 0 ? [...selectedKeys] : filteredStudents.map((student) => student.key);
+    const cards: ReportCardData[] = [];
+    for (const key of keys) {
+      const [admissionNumber, classLevel, session, term] = key.split('|');
+      const card = cardFor(admissionNumber, classLevel, session, term);
+      if (card) cards.push(card);
+    }
+    if (cards.length === 0) {
+      setError('No report cards were found for the current filters.');
+      return;
+    }
+    setBulkCards(cards);
+  };
+
   return (
     <>
       <AdminPageHeader
         title="Results"
         description="Enter subject scores, review class performance and print official report cards. Scores are graded automatically."
         actions={
-          <button type="button" className="btn btn--navy" onClick={openAdd}>
-            <Plus size={17} aria-hidden="true" /> Add Result
-          </button>
+          <>
+            <button type="button" className="btn btn--outline-navy" onClick={openBulkReports} disabled={filteredStudents.length === 0}>
+              <FileText size={17} aria-hidden="true" /> Bulk Report Cards ({selectedKeys.size || filteredStudents.length})
+            </button>
+            <button type="button" className="btn btn--navy" onClick={openAdd}>
+              <Plus size={17} aria-hidden="true" /> Add Result
+            </button>
+          </>
         }
       />
 
@@ -250,6 +316,8 @@ export function AdminResultsPage() {
         </section>
       )}
 
+      {bulkCards && <BulkReportCards cards={bulkCards} onClose={() => setBulkCards(null)} />}
+
       <div className="admin-toolbar">
         <div className="admin-search">
           <Search size={17} aria-hidden="true" />
@@ -265,7 +333,23 @@ export function AdminResultsPage() {
           <select value={termFilter} onChange={(event) => setTermFilter(event.target.value)} aria-label="Filter by term">
             {terms.map((item) => <option key={item} value={item}>{item === 'all' ? 'All terms' : item}</option>)}
           </select>
-          <span className="admin-toolbar__count">{filtered.length} of {rows.length} rows</span>
+          <span className="admin-toolbar__count">
+            {filtered.length} rows · {filteredStudents.length} students{selectedKeys.size > 0 ? ` · ${selectedKeys.size} selected` : ''}
+          </span>
+          {filteredStudents.length > 0 && (
+            <button
+              type="button"
+              className="btn btn--outline-navy btn--sm"
+              onClick={() => setSelectedKeys(new Set(filteredStudents.map((student) => student.key)))}
+            >
+              Select All
+            </button>
+          )}
+          {selectedKeys.size > 0 && (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelectedKeys(new Set())}>
+              Clear Selection
+            </button>
+          )}
         </div>
       </div>
 
@@ -299,7 +383,20 @@ export function AdminResultsPage() {
                   const grade = gradeFor(total);
                   return (
                     <tr key={row.id}>
-                      <td><strong>{row.student_name}</strong><span>{row.admission_number}</span></td>
+                      <td>
+                        <div className="result-student-cell">
+                          <input
+                            type="checkbox"
+                            checked={selectedKeys.has(studentKey(row))}
+                            onChange={() => toggleStudent(studentKey(row))}
+                            aria-label={`Select ${row.student_name} for bulk report cards`}
+                          />
+                          <div>
+                            <strong>{row.student_name}</strong>
+                            <span>{row.admission_number}</span>
+                          </div>
+                        </div>
+                      </td>
                       <td>{row.class_level}</td>
                       <td>{row.subject}</td>
                       <td>{row.session}<span>{row.term}</span></td>

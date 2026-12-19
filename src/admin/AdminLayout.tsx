@@ -4,8 +4,10 @@ import {
   BarChart3,
   BellRing,
   BookOpenCheck,
+  CalendarCheck,
   ChevronRight,
   ClipboardCheck,
+  CreditCard,
   ExternalLink,
   FileText,
   GraduationCap,
@@ -15,6 +17,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   Newspaper,
   ShoppingBag,
@@ -25,6 +28,7 @@ import { Logo } from '../components/Logo';
 import { Seo } from '../components/Seo';
 import { PageLoader } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
+import { ROLE_LABELS } from '../lib/roles';
 import { cn, getErrorMessage, initials } from '../lib/utils';
 
 const NAV_ITEMS = [
@@ -35,11 +39,14 @@ const NAV_ITEMS = [
   { to: '/admin/statistics', label: 'Statistics', Icon: BarChart3, end: false, adminOnly: false },
   { to: '/admin/notices', label: 'Noticeboard', Icon: BellRing, end: false, adminOnly: false },
   { to: '/admin/elearning', label: 'E-Learning', Icon: BookOpenCheck, end: false, adminOnly: false },
+  { to: '/admin/attendance', label: 'Attendance', Icon: CalendarCheck, end: false, adminOnly: true },
   { to: '/admin/admissions', label: 'Admissions', Icon: GraduationCap, end: false, adminOnly: true },
   { to: '/admin/results', label: 'Results', Icon: ClipboardCheck, end: false, adminOnly: true },
+  { to: '/admin/id-cards', label: 'ID Cards', Icon: CreditCard, end: false, adminOnly: true },
   { to: '/admin/pins', label: 'PIN Codes', Icon: KeyRound, end: false, adminOnly: true },
   { to: '/admin/marketplace', label: 'School Store', Icon: ShoppingBag, end: false, adminOnly: true },
-  { to: '/admin/messages', label: 'Messages', Icon: Inbox, end: false, adminOnly: true },
+  { to: '/admin/inbox', label: 'Internal Mail', Icon: Mail, end: false, adminOnly: false },
+  { to: '/admin/messages', label: 'Contact Messages', Icon: Inbox, end: false, adminOnly: true },
   { to: '/admin/team', label: 'Team & Roles', Icon: UserCog, end: false, adminOnly: true },
 ];
 
@@ -51,6 +58,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/statistics': 'Homepage Statistics',
   '/admin/notices': 'Noticeboard',
   '/admin/elearning': 'E-Learning',
+  '/admin/attendance': 'Attendance',
+  '/admin/id-cards': 'Student ID Cards',
+  '/admin/inbox': 'Internal Mail',
   '/admin/results': 'Results',
   '/admin/pins': 'PIN Codes',
   '/admin/marketplace': 'School Store',
@@ -155,7 +165,7 @@ export function AdminLayout() {
             </span>
             <div className="admin-user-card__text">
               <strong>{user?.fullName || 'Staff member'}</strong>
-              <span className="admin-role-badge">{user?.role === 'admin' ? 'Administrator' : 'Editor'}</span>
+              <span className="admin-role-badge">{ROLE_LABELS[user?.role ?? 'editor']}</span>
             </div>
           </div>
           {signOutError && <p className="admin-sidebar__error">{signOutError}</p>}
@@ -194,7 +204,7 @@ export function AdminLayout() {
               </span>
               <span className="admin-topbar__user-text">
                 <strong>{user?.fullName}</strong>
-                <span>{user?.role === 'admin' ? 'Administrator' : 'Editor'}</span>
+                <span>{ROLE_LABELS[user?.role ?? 'editor']}</span>
               </span>
             </span>
           </div>

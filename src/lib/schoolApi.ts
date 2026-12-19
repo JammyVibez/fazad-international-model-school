@@ -1,19 +1,27 @@
 import seedSchool from '../data/seedSchool.json';
 import type {
+  Admission,
+  AdmissionPayload,
   Assignment,
+  AttendanceInput,
+  AttendanceRecord,
+  DirectMessage,
   IssuedPin,
   LearningResource,
   Notice,
   PinOrder,
   PinType,
   Product,
+  Profile,
   ResultInput,
   ResultRow,
   StoreOrder,
   StoreOrderItem,
   StoreOrderStatus,
+  StudentSummary,
 } from '../types';
-import { DEMO_KEYS, demoId, initDemoStore, readDemo, writeDemo } from './demoStore';
+import { DEMO_KEYS, demoId, getDemoProfiles, initDemoStore, readDemo, writeDemo } from './demoStore';
+import { mapRole } from './roles';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 const seed = seedSchool as unknown as {
@@ -25,6 +33,8 @@ const seed = seedSchool as unknown as {
   pinOrders: PinOrder[];
   products: Product[];
   orders: StoreOrder[];
+  attendance: AttendanceRecord[];
+  directMessages: DirectMessage[];
 };
 
 function requireDb() {
@@ -646,4 +656,219 @@ export async function updateStoreOrderStatus(id: string, status: StoreOrderStatu
   }
   const { error } = await requireDb().from('store_orders').update({ status }).eq('id', id);
   if (error) throw new Error(`Could not update order: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Students directory, attendance, direct messages and PIN-gated admission
+// ---------------------------------------------------------------------------
+
+export async function fetchStudents(): Promise<StudentSummary[]> {
+  const results = await fetchResults();
+  const seen = new Map<string, StudentSummary>();
+  for (const row of results) {
+    const key = row.admission_number.toUpperCase().replace(/\s+/g, '');
+    if (!seen.has(key)) {
+      seen.set(key, {
+        admission_number: row.admission_number,
+        student_name: row.student_name,
+        class_level: row.class_level,
+      });
+    }
+  }
+  return [...seen.values()].sort((a, b) =>
+    a.class_level.localeCompare(b.class_level) || a.student_name.localeCompare(b.student_name),
+  );
+}
+
+export async function fetchAttendance(): Promise<AttendanceRecord[]> {
+  if (!isSupabaseConfigured || !supabase) {
+    return demo<AttendanceRecord[]>(DEMO_KEYS.attendance, seed.attendance);
+  }
+  const { data, error } = await supabase
+    .from('attendance')
+    .select('*')
+    .order('date', { ascending: false })
+    .order('student_name', { ascending: true });
+  if (error) throw new Error(`Could not load attendance: ${error.message}`);
+  return (data ?? []) as AttendanceRecord[];
+}
+
+export async function saveAttendance(inputs: AttendanceInput[]): Promise<void> {
+  if (inputs.length === 0) return;
+  if (!isSupabaseConfigured || !supabase) {
+    const rows = demo<AttendanceRecord[]>(DEMO_KEYS.attendance, seed.attendance);
+    const next = [...rows];
+    for (const input of inputs) {
+      const index = next.findIndex(
+        (row) =>
+          row.admission_number.toUpperCase().replace(/\s+/g, '') ===
+            input.admission_number.toUpperCase().replace(/\s+/g, '') && row.date === input.date,
+      );
+      if (index >= 0) {
+        next[index] = { ...next[index], ...input, id: next[index].id };
+      } else {
+        next.push({ ...input, id: input.id ?? demoId('att'), created_at: new Date().toISOString() });
+      }
+    }
+    writeDemo(DEMO_KEYS.attendance, next);
+    return;
+  }
+  const db = requireDb();
+  const rows = inputs.map((input) => ({
+    admission_number: input.admission_number,
+    student_name: input.student_name,
+    class_level: input.class_level,
+    date: input.date,
+    status: input.status,
+    marked_by: input.marked_by,
+  }));
+  const { error } = await db.from('attendance').upsert(rows, { onConflict: 'admission_number,date' });
+  if (error) throw new Error(`Could not save attendance: ${error.message}`);
+}
+
+export async function fetchDirectory(): Promise<Profile[]> {
+  if (!isSupabaseConfigured || !supabase) {
+    initDemoStore();
+    return getDemoProfiles();
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, email, full_name, role, admission_number, class_level, created_at')
+    .order('full_name', { ascending: true });
+  if (error) throw new Error(`Could not load the school directory: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    email: String(row.email ?? ''),
+    fullName: String(row.full_name ?? ''),
+    role: mapRole(row.role),
+    admissionNumber: row.admission_number ? String(row.admission_number) : undefined,
+    classLevel: row.class_level ? String(row.class_level) : undefined,
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+  }));
+}
+
+export async function fetchDirectMessages(userId: string): Promise<DirectMessage[]> {
+  if (!isSupabaseConfigured || !supabase) {
+    const rows = demo<DirectMessage[]>(DEMO_KEYS.directMessages, seed.directMessages);
+    return rows
+      .filter((row) => row.sender_id === userId || row.recipient_id === userId)
+      .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+  }
+  const { data, error } = await supabase
+    .from('direct_messages')
+    .select('*')
+    .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load messages: ${error.message}`);
+  return (data ?? []) as DirectMessage[];
+}
+
+export async function sendDirectMessage(params: {
+  senderId: string;
+  senderName: string;
+  senderRole: DirectMessage['sender_role'];
+  recipientId: string;
+  recipientName: string;
+  subject: string;
+  body: string;
+}): Promise<DirectMessage> {
+  const message: DirectMessage = {
+    id: demoId('dm'),
+    sender_id: params.senderId,
+    sender_name: params.senderName,
+    sender_role: params.senderRole,
+    recipient_id: params.recipientId,
+    recipient_name: params.recipientName,
+    subject: params.subject.trim(),
+    body: params.body.trim(),
+    is_read: false,
+    created_at: new Date().toISOString(),
+  };
+  if (!isSupabaseConfigured || !supabase) {
+    const rows = demo<DirectMessage[]>(DEMO_KEYS.directMessages, seed.directMessages);
+    writeDemo(DEMO_KEYS.directMessages, [message, ...rows]);
+    return message;
+  }
+  const { data, error } = await requireDb()
+    .from('direct_messages')
+    .insert({
+      id: message.id,
+      sender_id: message.sender_id,
+      sender_name: message.sender_name,
+      sender_role: message.sender_role,
+      recipient_id: message.recipient_id,
+      recipient_name: message.recipient_name,
+      subject: message.subject,
+      body: message.body,
+      is_read: false,
+    })
+    .select()
+    .single();
+  if (error) throw new Error(`Could not send message: ${error.message}`);
+  return data as DirectMessage;
+}
+
+export async function markDirectMessageRead(id: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const rows = demo<DirectMessage[]>(DEMO_KEYS.directMessages, seed.directMessages);
+    writeDemo(
+      DEMO_KEYS.directMessages,
+      rows.map((row) => (row.id === id ? { ...row, is_read: true } : row)),
+    );
+    return;
+  }
+  const { error } = await requireDb().from('direct_messages').update({ is_read: true }).eq('id', id);
+  if (error) throw new Error(`Could not update message: ${error.message}`);
+}
+
+export async function validateAdmissionPin(pin: string): Promise<{ code: string; expires_at: string }> {
+  const code = pin.trim().toUpperCase();
+  if (!code) throw new Error('Enter your admission PIN.');
+  if (!isSupabaseConfigured || !supabase) {
+    const pins = demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
+    const found = pins.find((item) => item.code.toUpperCase() === code && item.type === 'admission');
+    if (!found) throw new Error('This admission PIN is not valid. Check the code and try again.');
+    if (found.status === 'used') throw new Error('This admission PIN has already been used.');
+    if (found.status === 'revoked') throw new Error('This admission PIN has been revoked. Contact the school office.');
+    if (found.status === 'expired' || new Date(`${found.expires_at}T23:59:59`).getTime() < Date.now()) {
+      throw new Error('This admission PIN has expired. Contact the school office.');
+    }
+    return { code: found.code, expires_at: found.expires_at };
+  }
+  const { data, error } = await supabase.rpc('validate_admission_pin', { p_pin: code });
+  if (error) throw new Error(error.message || 'This admission PIN is not valid.');
+  const payload = data as { code: string; expires_at: string } | null;
+  if (!payload?.code) throw new Error('This admission PIN is not valid.');
+  return payload;
+}
+
+export async function submitAdmissionWithPin(payload: AdmissionPayload, pin: string): Promise<{ id: string }> {
+  const code = pin.trim().toUpperCase();
+  if (!code) throw new Error('An admission PIN is required.');
+  if (!isSupabaseConfigured || !supabase) {
+    await validateAdmissionPin(code);
+    const pins = demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
+    const index = pins.findIndex((item) => item.code.toUpperCase() === code && item.type === 'admission');
+    const rows = demo<Admission[]>(DEMO_KEYS.admissions, []);
+    const id = `FZ-${Date.now().toString(36).toUpperCase()}`;
+    const created: Admission = {
+      ...payload,
+      id,
+      pin_code: pins[index].code,
+      status: 'new',
+      created_at: new Date().toISOString(),
+    };
+    pins[index] = { ...pins[index], status: 'used', used_at: new Date().toISOString() };
+    writeDemo(DEMO_KEYS.pins, pins);
+    writeDemo(DEMO_KEYS.admissions, [created, ...rows]);
+    return { id };
+  }
+  const { data, error } = await supabase.rpc('submit_admission_with_pin', {
+    p_pin: code,
+    p_payload: payload,
+  });
+  if (error) throw new Error(error.message || 'Could not submit your admission enquiry.');
+  const result = data as { id?: string } | null;
+  if (!result?.id) throw new Error('Could not submit your admission enquiry.');
+  return { id: String(result.id) };
 }

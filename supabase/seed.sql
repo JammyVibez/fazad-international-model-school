@@ -621,6 +621,25 @@ insert into public.results (id, admission_number, student_name, class_level, sub
 on conflict (id) do update set
   admission_number = excluded.admission_number, student_name = excluded.student_name, class_level = excluded.class_level, subject = excluded.subject, session = excluded.session, term = excluded.term, ca1 = excluded.ca1, ca2 = excluded.ca2, exam = excluded.exam;
 
+insert into public.attendance (id, admission_number, student_name, class_level, date, status, marked_by, created_at) values
+  ('att1', 'FZ/2026/001', 'Chinedu Okafor', 'JSS 2A', '2026-12-14'::date, 'present', 'Ngozi Eze', '2026-12-14T08:15:00.000Z'::timestamptz),
+  ('att2', 'FZ/2026/002', 'Aisha Mohammed', 'JSS 2A', '2026-12-14'::date, 'present', 'Ngozi Eze', '2026-12-14T08:15:00.000Z'::timestamptz),
+  ('att3', 'FZ/2026/003', 'Emeka Adeyemi', 'JSS 2A', '2026-12-14'::date, 'present', 'Ngozi Eze', '2026-12-14T08:15:00.000Z'::timestamptz),
+  ('att4', 'FZ/2026/001', 'Chinedu Okafor', 'JSS 2A', '2026-12-15'::date, 'present', 'Ngozi Eze', '2026-12-15T08:15:00.000Z'::timestamptz),
+  ('att5', 'FZ/2026/002', 'Aisha Mohammed', 'JSS 2A', '2026-12-15'::date, 'present', 'Ngozi Eze', '2026-12-15T08:15:00.000Z'::timestamptz),
+  ('att6', 'FZ/2026/003', 'Emeka Adeyemi', 'JSS 2A', '2026-12-15'::date, 'absent', 'Ngozi Eze', '2026-12-15T08:15:00.000Z'::timestamptz),
+  ('att7', 'FZ/2026/001', 'Chinedu Okafor', 'JSS 2A', '2026-12-16'::date, 'late', 'Ngozi Eze', '2026-12-16T08:15:00.000Z'::timestamptz),
+  ('att8', 'FZ/2026/002', 'Aisha Mohammed', 'JSS 2A', '2026-12-16'::date, 'present', 'Ngozi Eze', '2026-12-16T08:15:00.000Z'::timestamptz),
+  ('att9', 'FZ/2026/003', 'Emeka Adeyemi', 'JSS 2A', '2026-12-16'::date, 'present', 'Ngozi Eze', '2026-12-16T08:15:00.000Z'::timestamptz),
+  ('att10', 'FZ/2026/001', 'Chinedu Okafor', 'JSS 2A', '2026-12-17'::date, 'present', 'Ngozi Eze', '2026-12-17T08:15:00.000Z'::timestamptz),
+  ('att11', 'FZ/2026/002', 'Aisha Mohammed', 'JSS 2A', '2026-12-17'::date, 'present', 'Ngozi Eze', '2026-12-17T08:15:00.000Z'::timestamptz),
+  ('att12', 'FZ/2026/003', 'Emeka Adeyemi', 'JSS 2A', '2026-12-17'::date, 'present', 'Ngozi Eze', '2026-12-17T08:15:00.000Z'::timestamptz),
+  ('att13', 'FZ/2026/001', 'Chinedu Okafor', 'JSS 2A', '2026-12-18'::date, 'present', 'Ngozi Eze', '2026-12-18T08:15:00.000Z'::timestamptz),
+  ('att14', 'FZ/2026/002', 'Aisha Mohammed', 'JSS 2A', '2026-12-18'::date, 'present', 'Ngozi Eze', '2026-12-18T08:15:00.000Z'::timestamptz),
+  ('att15', 'FZ/2026/003', 'Emeka Adeyemi', 'JSS 2A', '2026-12-18'::date, 'late', 'Ngozi Eze', '2026-12-18T08:15:00.000Z'::timestamptz)
+on conflict (id) do update set
+  admission_number = excluded.admission_number, student_name = excluded.student_name, class_level = excluded.class_level, date = excluded.date, status = excluded.status, marked_by = excluded.marked_by;
+
 insert into public.issued_pins (id, code, type, status, expires_at, student_email, order_id, used_at) values
   ('pin1', 'FZAD-RES-2026', 'result', 'active', '2027-12-31'::date, '', null, null),
   ('pin2', 'FZAD-ADM-2026', 'admission', 'active', '2027-12-31'::date, '', null, null),
@@ -636,5 +655,16 @@ insert into public.products (id, name, description, category, price, stock, imag
 on conflict (id) do update set
   name = excluded.name, description = excluded.description, category = excluded.category, price = excluded.price, stock = excluded.stock, image_url = excluded.image_url, is_active = excluded.is_active;
 
+insert into public.direct_messages (id, sender_id, sender_name, sender_role, recipient_id, recipient_name, subject, body, is_read, created_at) values
+  ('dm5', 'demo-teacher', 'Ngozi Eze', 'teacher', 'demo-admin', 'Adaeze Okonkwo', 'JSS 2A attendance update', 'Good morning ma. The JSS 2A register for this week is complete. Please review it before the assembly announcement.', false, '2026-12-18T17:05:00.000Z'::timestamptz),
+  ('dm1', 'demo-admin', 'Adaeze Okonkwo', 'admin', 'demo-teacher', 'Ngozi Eze', 'First Term report deadline', 'Please finish the JSS 2A score entries before Friday so the report cards can be reviewed and printed.', false, '2026-12-18T09:30:00.000Z'::timestamptz),
+  ('dm2', 'demo-teacher', 'Ngozi Eze', 'teacher', 'demo-student', 'Chinedu Okafor', 'Mathematics revision', 'Remember to revise fractions before the next class. Bring your workbook and show all working.', false, '2026-12-18T11:10:00.000Z'::timestamptz),
+  ('dm3', 'demo-student', 'Chinedu Okafor', 'student', 'demo-teacher', 'Ngozi Eze', 'Question on the fractions assignment', 'Good afternoon ma. Please explain question 7 on page 42 again in class.', false, '2026-12-18T16:45:00.000Z'::timestamptz),
+  ('dm4', 'demo-admin', 'Adaeze Okonkwo', 'admin', 'demo-editor', 'Tunde Balogun', 'Website update for next term', 'Please add the new term dates and the PTA meeting notice to the website before Monday.', true, '2026-12-17T13:20:00.000Z'::timestamptz)
+on conflict (id) do update set
+  sender_name = excluded.sender_name, sender_role = excluded.sender_role, recipient_name = excluded.recipient_name, subject = excluded.subject, body = excluded.body, is_read = excluded.is_read;
+
 -- Promote your first administrator after creating the user in Authentication > Users:
 -- update public.profiles set role = 'admin' where email = 'your-admin@email.com';
+-- Teacher account: update public.profiles set role = 'teacher', class_level = 'JSS 2A' where email = 'teacher@email.com';
+-- Student account: update public.profiles set role = 'student', admission_number = 'FZ/2026/001', class_level = 'JSS 2A' where email = 'student@email.com';

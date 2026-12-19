@@ -102,9 +102,9 @@ export function Footer() {
           <p className="site-footer__note">
             Photographs are illustrative placeholders until replaced with official school images.
           </p>
-          <Link to="/admin/login" className="site-footer__admin">
+          <Link to="/portal/login" className="site-footer__admin">
             <Lock size={13} aria-hidden="true" />
-            Staff Login
+            Staff & Portal Login
           </Link>
         </div>
       </div>

@@ -16,6 +16,7 @@ import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { DEMO_ACCOUNTS } from '../lib/demoStore';
+import { homeForRole, ROLE_LABELS } from '../lib/roles';
 import { getErrorMessage, isValidEmail } from '../lib/utils';
 
 export function AdminLoginPage() {
@@ -28,10 +29,10 @@ export function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/admin';
+  const fromState = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
 
   if (!loading && user) {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={homeForRole(user.role)} replace />;
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -47,8 +48,9 @@ export function AdminLoginPage() {
     }
     setSubmitting(true);
     try {
-      await signIn(email, password);
-      navigate(from, { replace: true });
+      const signedIn = await signIn(email, password);
+      const target = fromState && (signedIn.role === 'teacher' || signedIn.role === 'student' ? fromState.startsWith('/portal') : fromState.startsWith('/admin')) ? fromState : homeForRole(signedIn.role);
+      navigate(target, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -122,9 +124,9 @@ export function AdminLoginPage() {
             </Link>
 
             <div className="admin-login__card">
-              <p className="eyebrow">Admin Access</p>
+              <p className="eyebrow">School Portal</p>
               <h2>Welcome back</h2>
-              <p className="admin-login__intro">Sign in with your school staff account to continue.</p>
+              <p className="admin-login__intro">Sign in with your staff, teacher or student account to continue.</p>
 
               {error && (
                 <Alert tone="error" title="Sign-in failed">
@@ -205,7 +207,7 @@ export function AdminLoginPage() {
                         onClick={() => fillDemo(account.email, account.password)}
                       >
                         <span className="demo-account__role">
-                          {account.profile.role === 'admin' ? 'Administrator' : 'Editor'}
+                          {ROLE_LABELS[account.profile.role]}
                         </span>
                         <strong>{account.email}</strong>
                         <span>{account.password}</span>

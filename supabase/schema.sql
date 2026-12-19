@@ -51,9 +51,12 @@ create table if not exists public.admissions (
   phone text not null check (char_length(phone) between 7 and 24),
   email text not null check (position('@' in email) > 1),
   additional_info text not null default '' check (char_length(additional_info) <= 2000),
+  pin_code text,
   status text not null default 'new' check (status in ('new', 'contacted', 'enrolled', 'closed')),
   created_at timestamptz not null default now()
 );
+
+alter table public.admissions add column if not exists pin_code text;
 
 create table if not exists public.contact_messages (
   id text primary key default gen_random_uuid()::text,
@@ -70,9 +73,16 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null default '',
   full_name text not null default '',
-  role text not null default 'editor' check (role in ('admin', 'editor')),
+  role text not null default 'editor' check (role in ('admin', 'editor', 'teacher', 'student')),
+  admission_number text not null default '',
+  class_level text not null default '',
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists admission_number text not null default '';
+alter table public.profiles add column if not exists class_level text not null default '';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('admin', 'editor', 'teacher', 'student'));
 
 -- ---------------------------------------------------------------------------
 -- Role helpers
@@ -104,8 +114,22 @@ as $$
   );
 $$;
 
+create or replace function public.is_academic_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'editor', 'teacher')
+  );
+$$;
+
 grant execute on function public.is_staff() to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_academic_staff() to anon, authenticated;
 
 -- Create a profile automatically for every new Auth user. New users start as editors.
 create or replace function public.handle_new_user()
@@ -244,6 +268,10 @@ create policy "messages_admin_delete" on public.contact_messages
 drop policy if exists "profiles_read_own_or_admin" on public.profiles;
 create policy "profiles_read_own_or_admin" on public.profiles
   for select to authenticated using (id = auth.uid() or public.is_admin());
+
+drop policy if exists "profiles_directory_read" on public.profiles;
+create policy "profiles_directory_read" on public.profiles
+  for select to authenticated using (true);
 
 drop policy if exists "profiles_admin_update" on public.profiles;
 create policy "profiles_admin_update" on public.profiles
@@ -387,6 +415,31 @@ create table if not exists public.store_orders (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.attendance (
+  id text primary key default gen_random_uuid()::text,
+  admission_number text not null,
+  student_name text not null,
+  class_level text not null,
+  date date not null,
+  status text not null check (status in ('present', 'absent', 'late')),
+  marked_by text not null default '',
+  created_at timestamptz not null default now(),
+  unique (admission_number, date)
+);
+
+create table if not exists public.direct_messages (
+  id text primary key default gen_random_uuid()::text,
+  sender_id text not null,
+  sender_name text not null,
+  sender_role text not null check (sender_role in ('admin', 'editor', 'teacher', 'student')),
+  recipient_id text not null,
+  recipient_name text not null,
+  subject text not null,
+  body text not null,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
 -- RLS: notices / e-learning / products
 
 alter table public.notices enable row level security;
@@ -397,6 +450,8 @@ alter table public.issued_pins enable row level security;
 alter table public.pin_orders enable row level security;
 alter table public.products enable row level security;
 alter table public.store_orders enable row level security;
+alter table public.attendance enable row level security;
+alter table public.direct_messages enable row level security;
 
 drop policy if exists "notices_public_read" on public.notices;
 create policy "notices_public_read" on public.notices for select to anon, authenticated using (is_published = true);
@@ -418,10 +473,52 @@ create policy "products_public_read" on public.products for select to anon, auth
 drop policy if exists "products_staff_all" on public.products;
 create policy "products_staff_all" on public.products for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
+drop policy if exists "assignments_teacher_all" on public.assignments;
+create policy "assignments_teacher_all" on public.assignments for all to authenticated using (public.is_academic_staff()) with check (public.is_academic_staff());
+
 -- RLS: results, PINs and store orders are admin-only (result checker uses the function below)
 
 drop policy if exists "results_admin_all" on public.results;
 create policy "results_admin_all" on public.results for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "results_teacher_read" on public.results;
+create policy "results_teacher_read" on public.results for select to authenticated using (public.is_academic_staff());
+
+drop policy if exists "results_student_read" on public.results;
+create policy "results_student_read" on public.results for select to authenticated using (
+  exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'student'
+      and upper(replace(p.admission_number, ' ', '')) = upper(replace(results.admission_number, ' ', ''))
+  )
+);
+
+-- Attendance: academic staff manage records; a student reads their own records.
+drop policy if exists "attendance_academic_all" on public.attendance;
+create policy "attendance_academic_all" on public.attendance for all to authenticated using (public.is_academic_staff()) with check (public.is_academic_staff());
+
+drop policy if exists "attendance_student_read" on public.attendance;
+create policy "attendance_student_read" on public.attendance for select to authenticated using (
+  exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'student'
+      and upper(replace(p.admission_number, ' ', '')) = upper(replace(attendance.admission_number, ' ', ''))
+  )
+);
+
+-- Direct messages: each account reads messages it sent or received and marks its own inbox read.
+drop policy if exists "direct_messages_read_own" on public.direct_messages;
+create policy "direct_messages_read_own" on public.direct_messages for select to authenticated
+  using (sender_id = auth.uid()::text or recipient_id = auth.uid()::text or public.is_admin());
+
+drop policy if exists "direct_messages_send" on public.direct_messages;
+create policy "direct_messages_send" on public.direct_messages for insert to authenticated
+  with check (sender_id = auth.uid()::text);
+
+drop policy if exists "direct_messages_update_own" on public.direct_messages;
+create policy "direct_messages_update_own" on public.direct_messages for update to authenticated
+  using (recipient_id = auth.uid()::text or sender_id = auth.uid()::text or public.is_admin())
+  with check (recipient_id = auth.uid()::text or sender_id = auth.uid()::text or public.is_admin());
 
 drop policy if exists "pins_admin_all" on public.issued_pins;
 create policy "pins_admin_all" on public.issued_pins for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -516,3 +613,90 @@ end;
 $$;
 
 grant execute on function public.check_result_with_pin(text, text, text, text) to anon, authenticated;
+
+-- PIN-gated admission: validate an admission PIN before showing the form, then
+-- consume the same PIN atomically when the application is submitted.
+create or replace function public.validate_admission_pin(p_pin text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pin public.issued_pins%rowtype;
+begin
+  select * into v_pin
+  from public.issued_pins
+  where upper(code) = upper(trim(p_pin)) and type = 'admission';
+
+  if not found then
+    raise exception 'This admission PIN is not valid. Check the code and try again.';
+  end if;
+  if v_pin.status = 'used' then
+    raise exception 'This admission PIN has already been used.';
+  end if;
+  if v_pin.status = 'revoked' then
+    raise exception 'This admission PIN has been revoked. Contact the school office.';
+  end if;
+  if v_pin.status <> 'active' or v_pin.expires_at < current_date then
+    raise exception 'This admission PIN has expired. Contact the school office.';
+  end if;
+
+  return jsonb_build_object('code', v_pin.code, 'expires_at', v_pin.expires_at);
+end;
+$$;
+
+grant execute on function public.validate_admission_pin(text) to anon, authenticated;
+
+create or replace function public.submit_admission_with_pin(p_pin text, p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pin public.issued_pins%rowtype;
+  v_id text;
+begin
+  select * into v_pin
+  from public.issued_pins
+  where upper(code) = upper(trim(p_pin)) and type = 'admission'
+  for update;
+
+  if not found then
+    raise exception 'This admission PIN is not valid. Check the code and try again.';
+  end if;
+  if v_pin.status = 'used' then
+    raise exception 'This admission PIN has already been used.';
+  end if;
+  if v_pin.status = 'revoked' then
+    raise exception 'This admission PIN has been revoked. Contact the school office.';
+  end if;
+  if v_pin.status <> 'active' or v_pin.expires_at < current_date then
+    raise exception 'This admission PIN has expired. Contact the school office.';
+  end if;
+
+  insert into public.admissions (
+    student_name, date_of_birth, gender, class_applying, parent_name, phone, email, additional_info, pin_code, status
+  ) values (
+    trim(p_payload ->> 'student_name'),
+    (p_payload ->> 'date_of_birth')::date,
+    p_payload ->> 'gender',
+    p_payload ->> 'class_applying',
+    trim(p_payload ->> 'parent_name'),
+    trim(p_payload ->> 'phone'),
+    lower(trim(p_payload ->> 'email')),
+    coalesce(trim(p_payload ->> 'additional_info'), ''),
+    v_pin.code,
+    'new'
+  ) returning id into v_id;
+
+  update public.issued_pins
+  set status = 'used', used_at = now()
+  where id = v_pin.id;
+
+  return jsonb_build_object('id', v_id);
+end;
+$$;
+
+grant execute on function public.submit_admission_with_pin(text, jsonb) to anon, authenticated;

@@ -6760,3 +6760,425 @@ section[id] {
     padding-top: 1mm;
   }
 }
+
+/* ==========================================================================
+   PIN-gated admission, bulk report cards and student ID cards
+   ========================================================================== */
+
+.admission-pin-gate__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #fbf3e1;
+  color: #8a6419;
+}
+
+.admission-pin-gate .form__header p {
+  max-width: 460px;
+}
+
+.admission-pin-gate .checker-links {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.admission-pin-applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid #bfe3cf;
+  border-radius: 6px;
+  background: #eefaf3;
+  color: #1c6b45;
+  font-size: 0.78rem;
+}
+
+.admission-pin-applied strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+
+.admission-pin-applied .text-link {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--navy-700);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Bulk report cards and ID card print overlays */
+
+.bulk-print-portal,
+.id-card-print-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: auto;
+  padding: 24px;
+  background: #e9eef5;
+}
+
+.id-card-print-portal {
+  z-index: 210;
+}
+
+.bulk-print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto 22px;
+  padding: 18px 20px;
+  border: 1px solid #d9e2ee;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(8, 24, 48, 0.1);
+}
+
+.bulk-print-toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--navy-800);
+}
+
+.bulk-print-toolbar p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.bulk-print-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bulk-print-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.bulk-report-item {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Student ID card (CR80: 85.6 mm × 54 mm) */
+
+.id-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 85.6mm;
+  height: 54mm;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 3mm;
+  background: linear-gradient(135deg, #0a2144 0%, #123a6b 62%, #1b4c84 100%);
+  box-shadow: 0 18px 45px rgba(8, 24, 48, 0.28);
+  color: #ffffff;
+  font-family: var(--font-body);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.id-card__stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.6mm;
+  background: linear-gradient(90deg, #c39a3e, #e6c877 45%, #c39a3e);
+}
+
+.id-card__top {
+  display: flex;
+  align-items: center;
+  gap: 2.4mm;
+  padding: 2.6mm 4mm 2mm;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 0.4mm solid rgba(230, 200, 119, 0.55);
+}
+
+.id-card__crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 9.5mm;
+  height: 9.5mm;
+  flex: 0 0 auto;
+  padding: 0.8mm;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.id-card__crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.id-card__school {
+  min-width: 0;
+  flex: 1;
+}
+
+.id-card__school strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.75mm;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.id-card__school span {
+  display: block;
+  margin-top: 0.4mm;
+  font-size: 1.9mm;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e6c877;
+}
+
+.id-card__chip {
+  width: 7mm;
+  height: 5.2mm;
+  flex: 0 0 auto;
+  border-radius: 1.2mm;
+  background: linear-gradient(135deg, #f5dc94, #c39a3e);
+  opacity: 0.9;
+}
+
+.id-card__body {
+  display: flex;
+  align-items: center;
+  gap: 3.4mm;
+  flex: 1;
+  padding: 2.6mm 4mm 2mm;
+}
+
+.id-card__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 17mm;
+  height: 20mm;
+  flex: 0 0 auto;
+  border: 0.4mm solid rgba(230, 200, 119, 0.65);
+  border-radius: 1.6mm;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.id-card__photo span {
+  font-family: var(--font-display);
+  font-size: 5mm;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.id-card__photo small {
+  margin-top: 0.8mm;
+  font-size: 1.7mm;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.id-card__details {
+  min-width: 0;
+  flex: 1;
+}
+
+.id-card__label {
+  display: block;
+  font-size: 1.85mm;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e6c877;
+}
+
+.id-card__details h3 {
+  margin: 0.5mm 0 1.6mm;
+  font-family: var(--font-display);
+  font-size: 3.6mm;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.id-card__details dl {
+  display: grid;
+  gap: 0.7mm;
+  margin: 0;
+}
+
+.id-card__details dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5mm;
+}
+
+.id-card__details dt {
+  width: 16mm;
+  flex: 0 0 auto;
+  font-size: 1.8mm;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.id-card__details dd {
+  margin: 0;
+  font-size: 2.15mm;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.id-card__bottom {
+  padding: 1.6mm 4mm 2.6mm;
+  background: #ffffff;
+  color: #0d2d58;
+}
+
+.id-card__barcode {
+  display: flex;
+  align-items: stretch;
+  height: 5.4mm;
+  gap: 0.45mm;
+  overflow: hidden;
+}
+
+.id-card__barcode span {
+  display: block;
+  flex: 0 0 auto;
+  background: #0d2d58;
+}
+
+.id-card__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  margin-top: 0.8mm;
+  font-size: 1.75mm;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5a6b82;
+}
+
+.id-card-print-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+
+@media (max-width: 640px) {
+  .bulk-print-portal,
+  .id-card-print-portal {
+    padding: 12px;
+  }
+
+  .bulk-print-toolbar {
+    padding: 14px;
+  }
+
+  .bulk-print-toolbar__actions .btn {
+    width: 100%;
+  }
+
+  .id-card {
+    transform: scale(0.92);
+    transform-origin: top left;
+  }
+}
+
+@media print {
+  body:has(.bulk-print-portal) > #root,
+  body:has(.id-card-print-portal) > #root {
+    display: none !important;
+  }
+
+  .bulk-print-portal,
+  .id-card-print-portal {
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .bulk-print-portal .sheet {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 auto !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .bulk-print-portal .bulk-report-item:last-child .sheet {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .id-card-print-list {
+    display: block !important;
+  }
+
+  .id-card,
+  .id-card * {
+    visibility: visible !important;
+  }
+
+  .id-card {
+    position: relative !important;
+    width: 85.6mm !important;
+    height: 54mm !important;
+    margin: 0 auto 6mm !important;
+    transform: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .id-card-print-list .id-card:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
