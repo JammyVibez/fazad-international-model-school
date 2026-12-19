@@ -11,7 +11,8 @@ import {
   generatePins,
   revokePin,
 } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { IssuedPin, PinOrder, PinType } from '../types';
 import { AdminCard, AdminEmpty, AdminField, AdminLoading, AdminPageHeader } from './AdminUi';
 
@@ -38,8 +39,8 @@ export function AdminPinsPage() {
   const [busyPin, setBusyPin] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextPins, nextOrders] = await Promise.all([fetchPins(), fetchPinOrders()]);
@@ -48,13 +49,17 @@ export function AdminPinsPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['issued_pins', 'pin_orders'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

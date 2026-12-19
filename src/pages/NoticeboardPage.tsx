@@ -6,7 +6,8 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { fetchNotices } from '../lib/schoolApi';
-import { cn, formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { cn, formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { Notice } from '../types';
 
 type Filter = 'all' | 'general' | 'students' | 'parents';
@@ -24,21 +25,25 @@ export function NoticeboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setNotices(await fetchNotices(false));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['notices'], () => {
+    void load(true);
+  });
 
   const activeNotices = useMemo(() => {
     const today = todayISO();

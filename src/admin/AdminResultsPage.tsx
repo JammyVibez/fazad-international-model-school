@@ -8,7 +8,8 @@ import { Spinner } from '../components/Spinner';
 import { attendanceForStudent, attendanceSummary, normalizeAdmission } from '../lib/attendance';
 import { buildReportCard, gradeFor, resultTotal, type ReportCardData } from '../lib/results';
 import { deleteResult, fetchAttendance, fetchResults, saveResult } from '../lib/schoolApi';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import { SCHOOL_CLASSES, type AttendanceRecord, type ResultRow } from '../types';
 import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader, ConfirmDialog } from './AdminUi';
 
@@ -59,8 +60,8 @@ export function AdminResultsPage() {
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [bulkCards, setBulkCards] = useState<ReportCardData[] | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextRows, nextAttendance] = await Promise.all([fetchResults(), fetchAttendance()]);
@@ -69,13 +70,17 @@ export function AdminResultsPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results', 'attendance'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

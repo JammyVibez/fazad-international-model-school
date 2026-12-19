@@ -6,7 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import { attendanceForStudent, attendanceSummary, normalizeAdmission } from '../lib/attendance';
 import { buildReportCard, resultTotal, type ReportCardData } from '../lib/results';
 import { fetchAttendance, fetchResults } from '../lib/schoolApi';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import { SESSIONS, TERMS, type AttendanceRecord, type ResultRow } from '../types';
 import { AdminEmpty, AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
@@ -21,8 +22,8 @@ export function PortalResultsPage() {
   const [session, setSession] = useState(SESSIONS[0]);
   const [term, setTerm] = useState(TERMS[0]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextRows, nextAttendance] = await Promise.all([fetchResults(), fetchAttendance()]);
@@ -31,13 +32,17 @@ export function PortalResultsPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results', 'attendance'], () => {
+    void load(true);
+  });
 
   const classLevel = user?.classLevel ?? 'JSS 2A';
   const admission = user?.admissionNumber ?? '';

@@ -3,7 +3,8 @@ import { CreditCard, Eye, Search, Users } from 'lucide-react';
 import { Alert } from './Alert';
 import { IdCardPrintOverlay } from './StudentIdCard';
 import { fetchStudents } from '../lib/schoolApi';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { StudentSummary } from '../types';
 import { AdminEmpty, AdminLoading } from '../admin/AdminUi';
 
@@ -16,8 +17,8 @@ export function IdCardManager({ fixedClass, intro }: { fixedClass?: string; intr
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [preview, setPreview] = useState<StudentSummary[] | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const rows = await fetchStudents();
@@ -26,13 +27,17 @@ export function IdCardManager({ fixedClass, intro }: { fixedClass?: string; intr
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [fixedClass]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     setSelected(new Set());

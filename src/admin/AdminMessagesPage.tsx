@@ -4,7 +4,8 @@ import { Eye, Mail, MailOpen, Reply, Search, Trash2, X } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { useSiteData } from '../context/DataContext';
 import { deleteContactMessage, fetchContactMessages, updateMessageRead } from '../lib/api';
-import { formatDateTime, getErrorMessage, phoneToTel } from '../lib/utils';
+import { formatDateTime, getErrorMessage, phoneToTel } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { ContactMessage } from '../types';
 import { AdminEmpty, AdminLoading, AdminPageHeader, ConfirmDialog } from './AdminUi';
 
@@ -22,21 +23,25 @@ export function AdminMessagesPage() {
   const [deleteTarget, setDeleteTarget] = useState<ContactMessage | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setMessages(await fetchContactMessages());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['contact_messages'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

@@ -23,7 +23,8 @@ import {
   fetchGallery,
   fetchPosts,
 } from '../lib/api';
-import { formatDate, formatDateTime, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, formatDateTime, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { Admission, ContactMessage, GalleryItem, Post } from '../types';
 
 interface OverviewData {
@@ -42,8 +43,8 @@ export function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [posts, gallery, admissions, messages] = await Promise.all([
@@ -56,13 +57,17 @@ export function AdminOverviewPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [isAdmin]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['posts', 'gallery_items', 'admissions', 'contact_messages'], () => {
+    void load(true);
+  });
 
   const firstName = (user?.fullName || 'there').split(' ')[0];
   const today = formatDate(todayISO());

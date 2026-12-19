@@ -15,12 +15,11 @@ import { Logo } from '../components/Logo';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
-import { DEMO_ACCOUNTS } from '../lib/demoStore';
-import { homeForRole, ROLE_LABELS } from '../lib/roles';
+import { homeForRole } from '../lib/roles';
 import { getErrorMessage, isValidEmail } from '../lib/utils';
 
 export function AdminLoginPage() {
-  const { user, loading, signIn, isDemo } = useAuth();
+  const { user, loading, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -56,12 +55,6 @@ export function AdminLoginPage() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (accountEmail: string, accountPassword: string) => {
-    setEmail(accountEmail);
-    setPassword(accountPassword);
-    setError(null);
   };
 
   return (
@@ -192,34 +185,6 @@ export function AdminLoginPage() {
                 </button>
               </form>
 
-              {isDemo && (
-                <div className="demo-accounts">
-                  <div className="demo-accounts__head">
-                    <strong>Demo accounts</strong>
-                    <span>Preview the dashboard before Supabase is connected.</span>
-                  </div>
-                  <div className="demo-accounts__grid">
-                    {DEMO_ACCOUNTS.map((account) => (
-                      <button
-                        key={account.email}
-                        type="button"
-                        className="demo-account"
-                        onClick={() => fillDemo(account.email, account.password)}
-                      >
-                        <span className="demo-account__role">
-                          {ROLE_LABELS[account.profile.role]}
-                        </span>
-                        <strong>{account.email}</strong>
-                        <span>{account.password}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="demo-accounts__note">
-                    Demo authentication is for preview only. In production, Supabase Auth verifies every login and Row
-                    Level Security protects the data.
-                  </p>
-                </div>
-              )}
             </div>
 
             <p className="admin-login__help">

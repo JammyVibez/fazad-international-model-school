@@ -5,7 +5,8 @@ import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
 import { deletePost, fetchPosts, savePost } from '../lib/api';
-import { formatDate, getErrorMessage, slugify } from '../lib/utils';
+import { formatDate, getErrorMessage, slugify } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import { POST_CATEGORIES, type Post, type PostCategory } from '../types';
 import {
   AdminEmpty,
@@ -60,21 +61,25 @@ export function AdminNewsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Post | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setPosts(await fetchPosts(true));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['posts'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!modalOpen) return;

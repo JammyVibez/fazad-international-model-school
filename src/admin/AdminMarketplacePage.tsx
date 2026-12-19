@@ -10,7 +10,8 @@ import {
   saveProduct,
   updateStoreOrderStatus,
 } from '../lib/schoolApi';
-import { formatDate, getErrorMessage } from '../lib/utils';
+import { formatDate, getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import {
   PRODUCT_CATEGORIES,
   STORE_ORDER_STATUSES,
@@ -61,8 +62,8 @@ export function AdminMarketplacePage() {
   const [deleting, setDeleting] = useState(false);
   const [busyOrder, setBusyOrder] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextProducts, nextOrders] = await Promise.all([fetchProducts(true), fetchStoreOrders()]);
@@ -71,13 +72,17 @@ export function AdminMarketplacePage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['products', 'store_orders'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

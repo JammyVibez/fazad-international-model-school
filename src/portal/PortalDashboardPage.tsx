@@ -20,7 +20,8 @@ import {
   fetchResults,
   fetchStudents,
 } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { Assignment, AttendanceRecord, DirectMessage, ResultRow, StudentSummary } from '../types';
 import { AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
@@ -34,9 +35,9 @@ export function PortalDashboardPage() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [messages, setMessages] = useState<DirectMessage[]>([]);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!user) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextStudents, nextAttendance, nextResults, nextAssignments, nextMessages] = await Promise.all([
@@ -54,13 +55,17 @@ export function PortalDashboardPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results', 'attendance', 'assignments', 'direct_messages'], () => {
+    void load(true);
+  });
 
   const isTeacher = user?.role === 'teacher';
   const classLevel = user?.classLevel ?? (isTeacher ? students[0]?.class_level ?? 'JSS 2A' : '');

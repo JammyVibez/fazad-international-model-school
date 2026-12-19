@@ -7,9 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEMO_ACCOUNTS, getDemoSession, initDemoStore, setDemoSession } from '../lib/demoStore';
 import { mapRole } from '../lib/roles';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
 import type { Role } from '../types';
 
 export interface AuthUser {
@@ -24,7 +23,6 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  isDemo: boolean;
   signIn: (email: string, password: string) => Promise<AuthUser>;
   signOut: () => Promise<void>;
 }
@@ -40,20 +38,28 @@ function friendlyAuthError(message: string): string {
   return message;
 }
 
+function mapRowToAuthUser(
+  data: Record<string, unknown>,
+  fallbackEmail: string,
+): AuthUser {
+  return {
+    id: String(data.id),
+    email: String(data.email || fallbackEmail || ''),
+    fullName: String(data.full_name || fallbackEmail || 'Member'),
+    role: mapRole(data.role),
+    admissionNumber: data.admission_number ? String(data.admission_number) : undefined,
+    classLevel: data.class_level ? String(data.class_level) : undefined,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const isDemo = !isSupabaseConfigured;
 
   const loadProfile = useCallback(
     async (authUser: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }): Promise<AuthUser> => {
       if (!supabase) {
-        return {
-          id: authUser.id,
-          email: authUser.email ?? '',
-          fullName: String(authUser.user_metadata?.full_name ?? authUser.email ?? 'Staff member'),
-          role: 'editor',
-        };
+        throw new Error('Authentication service is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
       }
       const { data, error } = await supabase
         .from('profiles')
@@ -62,14 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       if (error) console.error('Profile lookup failed:', error.message);
       if (data) {
-        return {
-          id: String(data.id),
-          email: String(data.email || authUser.email || ''),
-          fullName: String(data.full_name || authUser.email || 'Member'),
-          role: mapRole(data.role),
-          admissionNumber: data.admission_number ? String(data.admission_number) : undefined,
-          classLevel: data.class_level ? String(data.class_level) : undefined,
-        };
+        return mapRowToAuthUser(data as Record<string, unknown>, authUser.email ?? '');
       }
       return {
         id: authUser.id,
@@ -83,8 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) {
-      initDemoStore();
-      setUser(getDemoSession());
       setLoading(false);
       return;
     }
@@ -120,19 +117,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [loadProfile]);
 
+  // Keep the active user's role, classLevel, and admissionNumber in sync in realtime.
+  useEffect(() => {
+    if (!supabase || !user?.id) return;
+    const client = supabase;
+    const userId = user.id;
+    const fallbackEmail = user.email;
+    const channel = client
+      .channel(`profile-self-${userId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            setUser(null);
+            return;
+          }
+          if (payload.new && typeof payload.new === 'object') {
+            setUser(mapRowToAuthUser(payload.new as Record<string, unknown>, fallbackEmail));
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [user?.id, user?.email]);
+
   const signIn = useCallback(
     async (email: string, password: string) => {
-      const cleanEmail = email.trim().toLowerCase();
       if (!supabase) {
-        initDemoStore();
-        const account = DEMO_ACCOUNTS.find(
-          (item) => item.email.toLowerCase() === cleanEmail && item.password === password,
-        );
-        if (!account) throw new Error('The email or password is incorrect.');
-        setDemoSession(account.profile.id);
-        setUser(account.profile);
-        return account.profile;
+        throw new Error('Authentication service is not configured. Check your Supabase environment settings.');
       }
+      const cleanEmail = email.trim().toLowerCase();
       const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) throw new Error(friendlyAuthError(error.message));
       if (data.user) {
@@ -147,7 +165,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) {
-      setDemoSession(null);
       setUser(null);
       return;
     }
@@ -157,8 +174,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, isDemo, signIn, signOut }),
-    [user, loading, isDemo, signIn, signOut],
+    () => ({ user, loading, signIn, signOut }),
+    [user, loading, signIn, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

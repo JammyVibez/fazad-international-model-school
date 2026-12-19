@@ -26,7 +26,6 @@ import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
 import { submitAdmissionWithPin, validateAdmissionPin } from '../lib/schoolApi';
-import { isSupabaseConfigured } from '../lib/supabase';
 import { getErrorMessage, phoneToTel, todayISO, whatsappLink } from '../lib/utils';
 import { hasErrors, validateAdmission, type FieldErrors } from '../lib/validation';
 import type { AdmissionPayload } from '../types';
@@ -405,13 +404,6 @@ export function AdmissionsPage() {
                   </Link>
                   <Link to="/contact" className="text-link">Contact the school office</Link>
                 </div>
-                {!isSupabaseConfigured && (
-                  <div className="demo-tip">
-                    <strong>Preview demo PIN</strong>
-                    <p>Admission PIN: <code>FZAD-ADM-2026</code></p>
-                    <p className="demo-tip__note">A PIN is marked used after a successful submission. Create a new PIN in Admin → PIN Codes to test again.</p>
-                  </div>
-                )}
               </form>
             ) : (
               <form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>

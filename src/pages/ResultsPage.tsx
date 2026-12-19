@@ -8,10 +8,8 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
-import { checkResultWithPin, fetchAttendance, validateResultPin } from '../lib/schoolApi';
-import { attendanceForStudent, attendanceSummary } from '../lib/attendance';
+import { checkResultWithPin, validateResultPin } from '../lib/schoolApi';
 import { buildReportCard, type ReportCardData } from '../lib/results';
-import { isSupabaseConfigured } from '../lib/supabase';
 import { getErrorMessage } from '../lib/utils';
 
 const SESSIONS = ['2026/2027', '2025/2026'];
@@ -67,10 +65,7 @@ export function ResultsPage() {
     setSubmitting(true);
     try {
       const response = await checkResultWithPin(unlockedPin, admissionNumber, session, term);
-      const attendance = !isSupabaseConfigured
-        ? attendanceSummary(attendanceForStudent(await fetchAttendance(), response.student.admission_number))
-        : undefined;
-      const card = buildReportCard(response.rows, response.class_rows, attendance);
+      const card = buildReportCard(response.rows, response.class_rows);
       if (!card) throw new Error('No results were found for these details.');
       setReport(card);
       setUnlockedPin('');
@@ -189,13 +184,6 @@ export function ResultsPage() {
                   </Link>
                   <Link to="/contact" className="text-link">Contact the school office</Link>
                 </div>
-                {!isSupabaseConfigured && (
-                  <div className="demo-tip">
-                    <strong>Preview demo details</strong>
-                    <p>Result PIN: <code>FZAD-RES-2026</code> · Admission No: <code>FZ/2026/001</code> · Session: 2026/2027 · First Term</p>
-                    <p className="demo-tip__note">A PIN is marked used after the first successful check. Only the administrator can create a new PIN in Admin → PIN Codes.</p>
-                  </div>
-                )}
               </form>
             ) : (
               <form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>

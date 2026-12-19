@@ -8,7 +8,8 @@ import {
   normalizeAdmission,
 } from '../lib/attendance';
 import { fetchAttendance, fetchStudents, saveAttendance } from '../lib/schoolApi';
-import { getErrorMessage, todayISO } from '../lib/utils';
+import { getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import {
   ATTENDANCE_STATUSES,
   type AttendanceRecord,
@@ -36,8 +37,8 @@ export function AttendanceManager({
   const [date, setDate] = useState(todayISO());
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>({});
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextStudents, nextRecords] = await Promise.all([fetchStudents(), fetchAttendance()]);
@@ -47,13 +48,17 @@ export function AttendanceManager({
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [fixedClass]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results', 'attendance'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

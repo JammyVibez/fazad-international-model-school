@@ -13,7 +13,9 @@ export function ReportCard({
   showActions?: boolean;
 }) {
   const { content } = useSiteData();
+  const printedDate = formatDate(todayISO());
   const logo = content.school.logoUrl || '/logo.png';
+  const stampName = content.school.shortName || content.school.name;
   const hasAttendance = data.attendance.present + data.attendance.absent + data.attendance.late > 0;
   const attendanceText = hasAttendance
     ? `${data.attendance.present} present · ${data.attendance.absent} absent · ${data.attendance.late} late`
@@ -39,7 +41,9 @@ export function ReportCard({
       <article className="sheet" aria-label={`Report card for ${data.studentName}`}>
         <span className="sheet__frame sheet__frame--gold" aria-hidden="true" />
         <span className="sheet__frame sheet__frame--navy" aria-hidden="true" />
-        <img className="sheet__watermark" src={logo} alt="" aria-hidden="true" />
+        <div className="sheet__watermark-wrap" aria-hidden="true">
+          <img className="sheet__watermark" src={logo} alt="" />
+        </div>
 
         <div className="sheet__content">
           <header className="report-masthead">
@@ -176,16 +180,16 @@ export function ReportCard({
 
           <footer className="report-foot">
             <div className="report-signatures">
-              <div><span>Class Teacher</span></div>
+              <div className="report-signature-col"><span>Class Teacher</span></div>
               <div className="report-stamp" aria-hidden="true">
-                <strong>FAZAD</strong>
+                <strong>{stampName}</strong>
                 <span>Official</span>
-                <em>{data.term}</em>
+                <em>{printedDate}</em>
               </div>
-              <div><span>Principal — Signed</span></div>
+              <div className="report-signature-col"><span>Principal — Signed</span></div>
             </div>
             <p className="report-footer-line">
-              This result is issued by {content.school.name} and is valid without alteration · Printed {formatDate(todayISO())}
+              This result is issued by {content.school.name} and is valid without alteration · Printed {printedDate}
             </p>
           </footer>
         </div>

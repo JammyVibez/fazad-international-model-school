@@ -16,7 +16,8 @@ import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
 import { deleteAdmission, fetchAdmissions, updateAdmissionStatus } from '../lib/api';
-import { formatDate, formatDateTime, getErrorMessage, phoneToTel } from '../lib/utils';
+import { formatDate, formatDateTime, getErrorMessage, phoneToTel } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import {
   ADMISSION_STATUSES,
   type Admission,
@@ -53,21 +54,25 @@ export function AdminAdmissionsPage() {
   const [infoError, setInfoError] = useState<string | null>(null);
   const infoEditedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setRows(await fetchAdmissions());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['admissions'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!infoEditedRef.current) {

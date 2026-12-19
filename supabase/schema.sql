@@ -734,3 +734,44 @@ end;
 $$;
 
 grant execute on function public.submit_admission_with_pin(text, jsonb) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Realtime publication & replica identity
+-- ---------------------------------------------------------------------------
+
+do $$
+declare
+  t text;
+  realtime_tables text[] := array[
+    'site_content',
+    'gallery_items',
+    'posts',
+    'admissions',
+    'contact_messages',
+    'profiles',
+    'notices',
+    'learning_resources',
+    'assignments',
+    'results',
+    'issued_pins',
+    'pin_orders',
+    'products',
+    'store_orders',
+    'attendance',
+    'direct_messages'
+  ];
+begin
+  foreach t in array realtime_tables loop
+    execute format('alter table public.%I replica identity full', t);
+    if not exists (
+      select 1
+      from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+

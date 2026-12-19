@@ -4,7 +4,8 @@ import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { fetchAssignments, saveAssignment } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import { SCHOOL_CLASSES, type Assignment } from '../types';
 import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
@@ -26,21 +27,25 @@ export function PortalAssignmentsPage() {
     instructions: '',
   });
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setRows(await fetchAssignments());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['assignments'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

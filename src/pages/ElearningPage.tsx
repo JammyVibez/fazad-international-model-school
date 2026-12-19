@@ -6,7 +6,8 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { fetchAssignments, fetchResources } from '../lib/schoolApi';
-import { cn, formatDate, getErrorMessage } from '../lib/utils';
+import { cn, formatDate, getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { Assignment, LearningResource, ResourceType } from '../types';
 
 const TYPE_ICONS: Record<ResourceType, typeof FileText> = {
@@ -30,8 +31,8 @@ export function ElearningPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeClass, setActiveClass] = useState('All');
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextResources, nextAssignments] = await Promise.all([fetchResources(), fetchAssignments()]);
@@ -40,13 +41,17 @@ export function ElearningPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['learning_resources', 'assignments'], () => {
+    void load(true);
+  });
 
   const classes = useMemo(() => {
     const set = new Set<string>();

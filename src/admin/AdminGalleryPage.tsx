@@ -5,7 +5,8 @@ import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
 import { deleteGalleryItem, fetchGallery, saveGalleryItem } from '../lib/api';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import { GALLERY_CATEGORIES, type GalleryCategory, type GalleryItem } from '../types';
 import {
   AdminEmpty,
@@ -50,21 +51,25 @@ export function AdminGalleryPage() {
   const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setItems(await fetchGallery(true));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['gallery_items'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!modalOpen) return;

@@ -6,7 +6,6 @@ import {
   ClipboardCheck,
   CreditCard,
   ExternalLink,
-  Info,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -48,7 +47,7 @@ const PAGE_TITLES: Record<string, string> = {
 };
 
 export function PortalLayout() {
-  const { user, signOut, isDemo } = useAuth();
+  const { user, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -172,15 +171,6 @@ export function PortalLayout() {
             </span>
           </div>
         </header>
-
-        {isDemo && (
-          <div className="admin-demo-banner" role="note">
-            <Info size={16} aria-hidden="true" />
-            <p>
-              <strong>Demo mode.</strong> Portal changes are saved in this browser only. Connect Supabase to save live school data.
-            </p>
-          </div>
-        )}
 
         <main id="portal-main" className="admin-main">
           <div className="admin-content">

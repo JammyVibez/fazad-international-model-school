@@ -7,7 +7,8 @@ import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { createStoreOrder, fetchProducts } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, isValidEmail, isValidPhone } from '../lib/utils';
+import { formatDate, getErrorMessage, isValidEmail, isValidPhone } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { Product, ProductCategory, StoreOrder } from '../types';
 
 const CATEGORY_ICONS: Record<ProductCategory, typeof BookOpen> = {
@@ -40,21 +41,25 @@ export function MarketplacePage() {
   const [success, setSuccess] = useState<StoreOrder | null>(null);
   const orderRef = useRef<HTMLDivElement>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setProducts(await fetchProducts(false));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['products'], () => {
+    void load(true);
+  });
 
   const selectedProduct = useMemo(
     () => products.find((item) => item.id === (values.productId || selectedId)) ?? null,

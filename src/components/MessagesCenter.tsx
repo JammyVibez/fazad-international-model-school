@@ -5,7 +5,8 @@ import { Spinner } from './Spinner';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_LABELS } from '../lib/roles';
 import { fetchDirectMessages, fetchDirectory, markDirectMessageRead, sendDirectMessage } from '../lib/schoolApi';
-import { formatDateTime, getErrorMessage } from '../lib/utils';
+import { formatDateTime, getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { DirectMessage, Profile } from '../types';
 import { AdminEmpty, AdminField, AdminLoading } from '../admin/AdminUi';
 
@@ -25,9 +26,9 @@ export function MessagesCenter() {
   const [body, setBody] = useState('');
   const [sending, setSending] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!user) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextDirectory, nextMessages] = await Promise.all([
@@ -39,13 +40,17 @@ export function MessagesCenter() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['profiles', 'direct_messages'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!success) return;

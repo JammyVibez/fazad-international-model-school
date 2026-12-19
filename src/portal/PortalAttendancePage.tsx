@@ -5,7 +5,8 @@ import { AttendanceManager } from '../components/AttendanceManager';
 import { useAuth } from '../context/AuthContext';
 import { attendanceForStudent, attendanceLabel, attendanceSummary } from '../lib/attendance';
 import { fetchAttendance } from '../lib/schoolApi';
-import { formatDate, getErrorMessage } from '../lib/utils';
+import { formatDate, getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { AttendanceRecord } from '../types';
 import { AdminEmpty, AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
@@ -16,22 +17,26 @@ export function PortalAttendancePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!user || isTeacher) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       setRecords(await fetchAttendance());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [user, isTeacher]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['attendance'], () => {
+    void load(true);
+  }, { enabled: !isTeacher });
 
   if (isTeacher) {
     return (

@@ -6,7 +6,8 @@ import { IdCardManager } from '../components/IdCardManager';
 import { useAuth } from '../context/AuthContext';
 import { normalizeAdmission } from '../lib/attendance';
 import { fetchStudents } from '../lib/schoolApi';
-import { getErrorMessage } from '../lib/utils';
+import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import type { StudentSummary } from '../types';
 import { AdminEmpty, AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
@@ -18,22 +19,26 @@ export function PortalIdCardsPage() {
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (isTeacher) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       setStudents(await fetchStudents());
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [isTeacher]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['results'], () => {
+    void load(true);
+  }, { enabled: !isTeacher });
 
   if (isTeacher) {
     return (

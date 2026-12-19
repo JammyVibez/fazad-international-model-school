@@ -11,7 +11,8 @@ import {
   saveAssignment,
   saveResource,
 } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import {
   RESOURCE_TYPES,
   SCHOOL_CLASSES,
@@ -75,8 +76,8 @@ export function AdminElearningPage() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextResources, nextAssignments] = await Promise.all([fetchResources(), fetchAssignments()]);
@@ -85,13 +86,17 @@ export function AdminElearningPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['learning_resources', 'assignments'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!modalKind) return;

@@ -4,7 +4,8 @@ import { BellRing, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { deleteNotice, fetchNotices, saveNotice, type NoticeInput } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+
 import {
   NOTICE_AUDIENCES,
   NOTICE_PRIORITIES,
@@ -51,21 +52,25 @@ export function AdminNoticesPage() {
   const [deleteTarget, setDeleteTarget] = useState<Notice | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+        if (!silent) setLoading(true);
     setError(null);
     try {
       setRows(await fetchNotices(true));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimeTables(['notices'], () => {
+    void load(true);
+  });
 
   useEffect(() => {
     if (!modalOpen) return;

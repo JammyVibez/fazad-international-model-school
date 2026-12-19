@@ -13,7 +13,6 @@ import {
   GraduationCap,
   Images,
   Inbox,
-  Info,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -70,7 +69,7 @@ const PAGE_TITLES: Record<string, string> = {
 };
 
 export function AdminLayout() {
-  const { user, signOut, isDemo } = useAuth();
+  const { user, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -209,16 +208,6 @@ export function AdminLayout() {
             </span>
           </div>
         </header>
-
-        {isDemo && (
-          <div className="admin-demo-banner" role="note">
-            <Info size={16} aria-hidden="true" />
-            <p>
-              <strong>Demo mode.</strong> Changes are saved in this browser only. Add Supabase keys to save and publish
-              live data.
-            </p>
-          </div>
-        )}
 
         <main id="admin-main" className="admin-main">
           <div className="admin-content">

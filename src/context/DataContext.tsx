@@ -8,15 +8,12 @@ import {
   type ReactNode,
 } from 'react';
 import defaults from '../data/defaults.json';
-import seedGallery from '../data/seedGallery.json';
-import seedPosts from '../data/seedPosts.json';
 import { fetchContent, fetchGallery, fetchPosts, saveContent } from '../lib/api';
+import { useRealtimeTables } from '../lib/useRealtime';
 import { getErrorMessage, sortPosts } from '../lib/utils';
 import type { GalleryItem, Post, SiteContent } from '../types';
 
 const defaultContent = defaults as unknown as SiteContent;
-const defaultGallery = (seedGallery as unknown as GalleryItem[]).filter((item) => item.is_published);
-const defaultPosts = sortPosts((seedPosts as unknown as Post[]).filter((post) => post.is_published));
 
 interface DataContextValue {
   content: SiteContent;
@@ -35,8 +32,8 @@ const DataContext = createContext<DataContextValue | undefined>(undefined);
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<SiteContent>(defaultContent);
-  const [gallery, setGallery] = useState<GalleryItem[]>(defaultGallery);
-  const [posts, setPosts] = useState<Post[]>(defaultPosts);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,6 +74,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refreshAll();
   }, [refreshAll]);
+
+  useRealtimeTables(['site_content'], () => {
+    void refreshContent().catch(() => {});
+  });
+  useRealtimeTables(['gallery_items'], () => {
+    void refreshGallery().catch(() => {});
+  });
+  useRealtimeTables(['posts'], () => {
+    void refreshPosts().catch(() => {});
+  });
 
   const updateContent = useCallback(async (next: SiteContent) => {
     const saved = await saveContent(next);

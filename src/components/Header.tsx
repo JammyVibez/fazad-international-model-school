@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, KeyRound, MapPin, Menu, Phone, Store, X } from 'lucide-react';
+import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, KeyRound, LogIn, MapPin, Menu, Phone, Store, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useSiteData } from '../context/DataContext';
+import { homeForRole } from '../lib/roles';
 import { cn, phoneToTel } from '../lib/utils';
 import { Logo } from './Logo';
 import { SocialLinks } from './SocialLinks';
@@ -26,6 +28,9 @@ const SERVICE_LINKS = [
 
 export function Header() {
   const { content } = useSiteData();
+  const { user } = useAuth();
+  const portalHref = user ? homeForRole(user.role) : '/portal/login';
+  const portalLabel = user ? 'Dashboard' : 'Portal Login';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -179,6 +184,10 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
+            <Link to={portalHref} className="btn btn--outline-navy btn--sm header-portal">
+              <LogIn size={15} aria-hidden="true" />
+              <span className="header-portal__label">{portalLabel}</span>
+            </Link>
             <Link to="/admissions#enquiry" className="btn btn--gold btn--sm header-apply">
               Apply Now
               <ArrowRight size={16} aria-hidden="true" />
@@ -256,6 +265,10 @@ export function Header() {
           </div>
 
           <div className="mobile-menu__footer">
+            <Link to={portalHref} className="btn btn--outline-light btn--block" onClick={() => setMenuOpen(false)}>
+              <LogIn size={17} aria-hidden="true" />
+              {portalLabel}
+            </Link>
             <Link to="/admissions#enquiry" className="btn btn--gold btn--block" onClick={() => setMenuOpen(false)}>
               Apply Now
               <ArrowRight size={17} aria-hidden="true" />
