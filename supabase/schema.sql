@@ -614,6 +614,40 @@ $$;
 
 grant execute on function public.check_result_with_pin(text, text, text, text) to anon, authenticated;
 
+-- Validate a result PIN before the results form is unlocked. The same PIN is
+-- validated again and consumed by check_result_with_pin when the result opens.
+create or replace function public.validate_result_pin(p_pin text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pin public.issued_pins%rowtype;
+begin
+  select * into v_pin
+  from public.issued_pins
+  where upper(code) = upper(trim(p_pin)) and type = 'result';
+
+  if not found then
+    raise exception 'This result PIN is not valid. Check the code and try again.';
+  end if;
+  if v_pin.status = 'used' then
+    raise exception 'This result PIN has already been used.';
+  end if;
+  if v_pin.status = 'revoked' then
+    raise exception 'This result PIN has been revoked. Contact the school office.';
+  end if;
+  if v_pin.status <> 'active' or v_pin.expires_at < current_date then
+    raise exception 'This result PIN has expired. Contact the school office.';
+  end if;
+
+  return jsonb_build_object('code', v_pin.code, 'expires_at', v_pin.expires_at);
+end;
+$$;
+
+grant execute on function public.validate_result_pin(text) to anon, authenticated;
+
 -- PIN-gated admission: validate an admission PIN before showing the form, then
 -- consume the same PIN atomically when the application is submitted.
 create or replace function public.validate_admission_pin(p_pin text)

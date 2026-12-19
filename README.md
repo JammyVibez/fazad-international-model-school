@@ -15,7 +15,7 @@ A complete, responsive school website and administration console for **FAZAD Int
 - **Gallery** — category filters, responsive masonry layout and an accessible lightbox with keyboard and next/previous controls.
 - **News & Events** — category filters, featured update, article pages and related updates.
 - **Contact** — click-to-call buttons for all three phone numbers, contact form, opening hours, WhatsApp button and Google Maps embed.
-- **Results Checker** (`/results`) — checks a single-use result PIN with an admission number, session and term, then shows a print-ready A4 report card with subject positions, class averages, GPA, class position, attendance and principal’s comment.
+- **Results Checker** (`/results`) — the form is **PIN-gated**: an active result PIN issued by the administrator unlocks the form, then the admission number, session and term open a print-ready A4 report card with subject positions, class averages, GPA, class position, attendance and principal’s comment. The PIN is consumed when the result opens.
 - **PIN Shop** (`/pin-shop`) — requests an admission or result PIN. No online payment is taken; the school office confirms payment and generates the PIN in the dashboard.
 - **Noticeboard** (`/noticeboard`) — published notices for students and parents, with priority badges and automatic expiry.
 - **E-Learning** (`/elearning`) — learning resources and take-home assignments filtered by class.
@@ -50,7 +50,7 @@ A complete, responsive school website and administration console for **FAZAD Int
 - **Attendance** — mark daily attendance by class and date, with present/late/absent status, saved counts and per-student term attendance rate.
 - **ID Cards** — select students by class, preview and print CR80 student ID cards (85.6 mm × 54 mm) with the school crest, student details and a barcode.
 - **Internal Mail** — private user-to-user messages between school accounts, with inbox, sent folder, unread state and reply.
-- **PIN Codes** — generate batches of admission or result PINs, copy codes, revoke PINs, and confirm payment on PIN Shop requests to generate a PIN.
+- **PIN Codes** (administrator only) — generate batches of admission or result PINs, copy codes, revoke PINs, and confirm payment on PIN Shop requests to generate a PIN. Editors, teachers and students cannot open this page or generate PINs.
 - **School Store** — add, edit, hide or delete products, and update pickup reservation statuses.
 
 ## Demo mode vs. Supabase
@@ -161,7 +161,7 @@ npm run seed        # Regenerate supabase/seed.sql from src/data/*.json
 | `products` | School Store products | Read active only | Admin manage all |
 | `store_orders` | Pickup reservations | Insert pending only | Admin read/update all |
 
-Result checking uses the `check_result_with_pin` database function. It validates and consumes the PIN once, then returns the student’s rows and the class rows needed for averages and positions. The function is `security definer` and is the only public way to read results.
+Result PINs use two `security definer` functions: `validate_result_pin` checks an active result PIN before the results form is unlocked, and `check_result_with_pin` validates the PIN again, consumes it once and returns the student’s rows and the class rows needed for averages and positions. `check_result_with_pin` is the only public way to read results. Only administrators can generate or revoke PINs in the dashboard, and the `issued_pins` table policies allow only administrators to read or change PIN records.
 
 Admission PINs use two `security definer` functions: `validate_admission_pin` checks an active PIN before the form is unlocked, and `submit_admission_with_pin` validates the PIN again, inserts the admission enquiry and marks the PIN used in one transaction.
 
@@ -217,6 +217,7 @@ scripts/
 
 ## Notes and limitations
 
+- Result PINs and admission PINs are generated only by an administrator in **Admin → PIN Codes**. Requesters use the PIN Shop, pay at the school office, and the administrator confirms payment to issue the PIN.
 - Opening hours and admissions dates in the default content are editable examples. Confirm them with the school before publishing.
 - Statistics on the homepage are placeholders (`00+`, `00+`, `000+`, `04`) and are marked “To be confirmed”. Update them in **Admin → Statistics** with verified figures.
 - The contact form stores messages in the database; it does not send email automatically. Administrators can reply using the “Reply by Email” button in **Messages**.

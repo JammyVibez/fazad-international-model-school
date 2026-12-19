@@ -20,7 +20,7 @@ import type {
   StoreOrderStatus,
   StudentSummary,
 } from '../types';
-import { DEMO_KEYS, demoId, getDemoProfiles, initDemoStore, readDemo, writeDemo } from './demoStore';
+import { DEMO_KEYS, demoId, getDemoProfiles, getDemoSession, initDemoStore, readDemo, writeDemo } from './demoStore';
 import { mapRole } from './roles';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -45,6 +45,13 @@ function requireDb() {
 function demo<T>(key: string, fallback: T): T {
   initDemoStore();
   return readDemo<T>(key, fallback);
+}
+
+function requireDemoAdmin(): void {
+  const session = getDemoSession();
+  if (session?.role !== 'admin') {
+    throw new Error('Only an administrator can generate or manage PIN codes.');
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -279,6 +286,27 @@ export interface ResultCheckResponse {
   class_rows: ResultRow[];
 }
 
+export async function validateResultPin(pin: string): Promise<{ code: string; expires_at: string }> {
+  const code = pin.trim().toUpperCase();
+  if (!code) throw new Error('Enter your result PIN.');
+  if (!isSupabaseConfigured || !supabase) {
+    const pins = demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
+    const found = pins.find((item) => item.code.toUpperCase() === code && item.type === 'result');
+    if (!found) throw new Error('This result PIN is not valid. Check the code and try again.');
+    if (found.status === 'used') throw new Error('This result PIN has already been used.');
+    if (found.status === 'revoked') throw new Error('This result PIN has been revoked. Contact the school office.');
+    if (found.status === 'expired' || new Date(`${found.expires_at}T23:59:59`).getTime() < Date.now()) {
+      throw new Error('This result PIN has expired. Contact the school office.');
+    }
+    return { code: found.code, expires_at: found.expires_at };
+  }
+  const { data, error } = await supabase.rpc('validate_result_pin', { p_pin: code });
+  if (error) throw new Error(error.message || 'This result PIN is not valid.');
+  const payload = data as { code: string; expires_at: string } | null;
+  if (!payload?.code) throw new Error('This result PIN is not valid.');
+  return payload;
+}
+
 export async function checkResultWithPin(
   pin: string,
   admissionNumber: string,
@@ -349,14 +377,20 @@ export async function checkResultWithPin(
 // ---------------------------------------------------------------------------
 
 export async function fetchPins(): Promise<IssuedPin[]> {
-  if (!isSupabaseConfigured || !supabase) return demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
+  if (!isSupabaseConfigured || !supabase) {
+    requireDemoAdmin();
+    return demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
+  }
   const { data, error } = await supabase.from('issued_pins').select('*').order('created_at', { ascending: false });
   if (error) throw new Error(`Could not load PIN codes: ${error.message}`);
   return (data ?? []) as IssuedPin[];
 }
 
 export async function fetchPinOrders(): Promise<PinOrder[]> {
-  if (!isSupabaseConfigured || !supabase) return demo<PinOrder[]>(DEMO_KEYS.pinOrders, seed.pinOrders);
+  if (!isSupabaseConfigured || !supabase) {
+    requireDemoAdmin();
+    return demo<PinOrder[]>(DEMO_KEYS.pinOrders, seed.pinOrders);
+  }
   const { data, error } = await supabase.from('pin_orders').select('*').order('created_at', { ascending: false });
   if (error) throw new Error(`Could not load PIN orders: ${error.message}`);
   return (data ?? []) as PinOrder[];
@@ -385,6 +419,7 @@ export async function generatePins(params: {
   expiresAt: string;
   studentEmail?: string;
 }): Promise<IssuedPin[]> {
+  if (!isSupabaseConfigured || !supabase) requireDemoAdmin();
   const quantity = Math.max(1, Math.min(20, Math.floor(params.quantity)));
   const existing = await fetchPins();
   const codes = existing.map((pin) => pin.code.toUpperCase());
@@ -417,6 +452,7 @@ export async function generatePins(params: {
 
 export async function revokePin(id: string): Promise<void> {
   if (!isSupabaseConfigured || !supabase) {
+    requireDemoAdmin();
     const rows = demo<IssuedPin[]>(DEMO_KEYS.pins, seed.pins);
     writeDemo(
       DEMO_KEYS.pins,
@@ -472,6 +508,7 @@ export async function createPinOrder(params: {
 }
 
 export async function confirmPinOrder(orderId: string): Promise<IssuedPin> {
+  if (!isSupabaseConfigured || !supabase) requireDemoAdmin();
   const orders = await fetchPinOrders();
   const order = orders.find((item) => item.id === orderId);
   if (!order) throw new Error('PIN order not found.');
@@ -526,6 +563,7 @@ export async function confirmPinOrder(orderId: string): Promise<IssuedPin> {
 
 export async function cancelPinOrder(orderId: string): Promise<void> {
   if (!isSupabaseConfigured || !supabase) {
+    requireDemoAdmin();
     const rows = demo<PinOrder[]>(DEMO_KEYS.pinOrders, seed.pinOrders);
     writeDemo(
       DEMO_KEYS.pinOrders,

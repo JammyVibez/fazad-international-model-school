@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Ban, Check, Copy, KeyRound, RefreshCw, ShoppingBag } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
+import { useAuth } from '../context/AuthContext';
 import {
   cancelPinOrder,
   confirmPinOrder,
@@ -20,6 +21,8 @@ const pinStatus = (pin: IssuedPin): string => {
 };
 
 export function AdminPinsPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [pins, setPins] = useState<IssuedPin[]>([]);
   const [orders, setOrders] = useState<PinOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -148,11 +151,22 @@ export function AdminPinsPage() {
     }
   };
 
+  if (!isAdmin) {
+    return (
+      <>
+        <AdminPageHeader title="PIN Codes" description="PIN generation is restricted to administrators." />
+        <AdminCard title="Administrator access required">
+          <p className="admin-field__hint">Only an administrator can generate, revoke or confirm admission and result PINs. Ask a school administrator for help.</p>
+        </AdminCard>
+      </>
+    );
+  }
+
   return (
     <>
       <AdminPageHeader
         title="PIN Codes"
-        description="Generate admission and result PINs, confirm PIN requests after payment, and revoke active PINs."
+        description="Administrator only: generate admission and result PINs, confirm PIN requests after payment, and revoke active PINs."
         actions={
           <button type="button" className="btn btn--outline-navy btn--sm" onClick={() => void load()}>
             <RefreshCw size={15} aria-hidden="true" /> Refresh
@@ -186,7 +200,7 @@ export function AdminPinsPage() {
         </div>
       </div>
 
-      <AdminCard title="Generate PIN Codes" description="Generate up to 20 readable PINs at once. A PIN becomes usable immediately and expires on the date you choose.">
+      <AdminCard title="Generate PIN Codes" description="Administrator only. Generate up to 20 readable PINs at once. A PIN becomes usable immediately and expires on the date you choose.">
         <form className="admin-inline-form" onSubmit={handleGenerate} noValidate>
           <AdminField label="PIN Type" htmlFor="pin-gen-type">
             <select id="pin-gen-type" value={type} onChange={(event) => setType(event.target.value as PinType)}>
