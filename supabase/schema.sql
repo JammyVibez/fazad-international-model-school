@@ -775,3 +775,402 @@ begin
   end loop;
 end $$;
 
+-- ---------------------------------------------------------------------------
+-- Server-side secrets (sealed: RLS enabled with zero client policies)
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.admin_secrets (
+  key text primary key,
+  value_hash text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.admin_secrets enable row level security;
+revoke all on table public.admin_secrets from anon, authenticated;
+
+-- Tighten issued_pins so new PINs can only be minted via password-verified RPCs.
+drop policy if exists "pins_admin_all" on public.issued_pins;
+drop policy if exists "pins_admin_select" on public.issued_pins;
+drop policy if exists "pins_admin_update" on public.issued_pins;
+drop policy if exists "pins_admin_delete" on public.issued_pins;
+
+create policy "pins_admin_select" on public.issued_pins
+  for select to authenticated using (public.is_admin());
+create policy "pins_admin_update" on public.issued_pins
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "pins_admin_delete" on public.issued_pins
+  for delete to authenticated using (public.is_admin());
+
+-- Internal helper: verify the PIN generation password against bcrypt hash.
+create or replace function public._assert_pin_password(p_password text)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_hash text;
+begin
+  select value_hash into v_hash
+  from public.admin_secrets
+  where key = 'pin_generation_password';
+
+  if v_hash is null then
+    raise exception 'PIN generation password is not configured on the server.';
+  end if;
+
+  if coalesce(trim(p_password), '') = '' or crypt(p_password, v_hash) <> v_hash then
+    raise exception 'Incorrect PIN generation password. Access denied.';
+  end if;
+end;
+$$;
+
+revoke all on function public._assert_pin_password(text) from public, anon, authenticated;
+
+-- Internal helper: generate one unique readable PIN code.
+create or replace function public._next_pin_code(p_type text)
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_chars constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v_prefix text := case when p_type = 'admission' then 'ADM' else 'RES' end;
+  v_bytes bytea;
+  v_part1 text;
+  v_part2 text;
+  v_code text;
+  v_i integer;
+  v_attempt integer;
+begin
+  for v_attempt in 1..25 loop
+    v_bytes := gen_random_bytes(8);
+    v_part1 := '';
+    v_part2 := '';
+    for v_i in 0..3 loop
+      v_part1 := v_part1 || substr(v_chars, (get_byte(v_bytes, v_i) % length(v_chars)) + 1, 1);
+      v_part2 := v_part2 || substr(v_chars, (get_byte(v_bytes, v_i + 4) % length(v_chars)) + 1, 1);
+    end loop;
+    v_code := 'FZAD-' || v_prefix || '-' || v_part1 || '-' || v_part2;
+    if not exists (select 1 from public.issued_pins where upper(code) = v_code) then
+      return v_code;
+    end if;
+  end loop;
+  raise exception 'Could not generate a unique PIN code. Please try again.';
+end;
+$$;
+
+revoke all on function public._next_pin_code(text) from public, anon, authenticated;
+
+-- Admin RPC: generate 1-20 admission or result PINs (requires PIN password).
+create or replace function public.admin_generate_pins(
+  p_type text,
+  p_quantity integer,
+  p_expires_at date,
+  p_student_email text default '',
+  p_auth_password text default ''
+)
+returns setof public.issued_pins
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_qty integer;
+  v_i integer;
+  v_code text;
+  v_row public.issued_pins%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  perform public._assert_pin_password(p_auth_password);
+
+  if p_type not in ('admission', 'result') then
+    raise exception 'Invalid PIN type.';
+  end if;
+
+  v_qty := greatest(1, least(20, coalesce(p_quantity, 1)));
+  if p_expires_at is null then
+    raise exception 'Choose an expiry date.';
+  end if;
+
+  for v_i in 1..v_qty loop
+    v_code := public._next_pin_code(p_type);
+    insert into public.issued_pins (
+      id, code, type, status, expires_at, student_email, order_id, used_at
+    ) values (
+      'pin_' || gen_random_uuid()::text,
+      v_code,
+      p_type,
+      'active',
+      p_expires_at,
+      coalesce(trim(p_student_email), ''),
+      null,
+      null
+    ) returning * into v_row;
+    return next v_row;
+  end loop;
+end;
+$$;
+
+revoke all on function public.admin_generate_pins(text, integer, date, text, text) from public, anon;
+grant execute on function public.admin_generate_pins(text, integer, date, text, text) to authenticated;
+
+-- Admin RPC: confirm a pending PIN request and mint its PIN (requires PIN password).
+create or replace function public.admin_confirm_pin_order(
+  p_order_id text,
+  p_auth_password text default ''
+)
+returns public.issued_pins
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_order public.pin_orders%rowtype;
+  v_code text;
+  v_pin public.issued_pins%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  perform public._assert_pin_password(p_auth_password);
+
+  select * into v_order
+  from public.pin_orders
+  where id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'PIN order not found.';
+  end if;
+  if v_order.status = 'paid' and v_order.pin_code is not null then
+    raise exception 'This order has already been confirmed.';
+  end if;
+  if v_order.status = 'cancelled' then
+    raise exception 'This order has been cancelled.';
+  end if;
+
+  v_code := public._next_pin_code(v_order.pin_type);
+
+  insert into public.issued_pins (
+    id, code, type, status, expires_at, student_email, order_id, used_at
+  ) values (
+    'pin_' || gen_random_uuid()::text,
+    v_code,
+    v_order.pin_type,
+    'active',
+    make_date(extract(year from current_date)::integer + 1, 12, 31),
+    coalesce(v_order.email, ''),
+    v_order.id,
+    null
+  ) returning * into v_pin;
+
+  update public.pin_orders
+  set status = 'paid', pin_code = v_code, paid_at = now()
+  where id = v_order.id;
+
+  return v_pin;
+end;
+$$;
+
+revoke all on function public.admin_confirm_pin_order(text, text) from public, anon;
+grant execute on function public.admin_confirm_pin_order(text, text) to authenticated;
+
+-- Admin RPC: create a confirmed Auth user + profile (student, teacher, editor, admin).
+create or replace function public.admin_create_account(
+  p_email text,
+  p_password text,
+  p_full_name text,
+  p_role text,
+  p_class_level text default '',
+  p_admission_number text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth, extensions
+as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_name text := trim(coalesce(p_full_name, ''));
+  v_role text := lower(trim(coalesce(p_role, '')));
+  v_class text := trim(coalesce(p_class_level, ''));
+  v_adm text := upper(trim(coalesce(p_admission_number, '')));
+  v_id uuid := gen_random_uuid();
+  v_now timestamptz := now();
+  v_profile public.profiles%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  if v_email = '' or position('@' in v_email) <= 1 then
+    raise exception 'Please enter a valid email address.';
+  end if;
+  if char_length(coalesce(p_password, '')) < 8 then
+    raise exception 'Portal password must be at least 8 characters long.';
+  end if;
+  if char_length(v_name) < 2 then
+    raise exception 'Please enter the full name.';
+  end if;
+  if v_role not in ('admin', 'editor', 'teacher', 'student') then
+    raise exception 'Invalid account role.';
+  end if;
+  if exists (select 1 from auth.users where lower(email) = v_email) then
+    raise exception 'An account with this email already exists.';
+  end if;
+
+  insert into auth.users (
+    instance_id,
+    id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    confirmation_token,
+    recovery_token,
+    email_change_token_new,
+    email_change,
+    phone_change,
+    phone_change_token,
+    email_change_token_current,
+    reauthentication_token,
+    email_change_confirm_status,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    is_sso_user,
+    is_anonymous,
+    created_at,
+    updated_at
+  ) values (
+    '00000000-0000-0000-0000-000000000000',
+    v_id,
+    'authenticated',
+    'authenticated',
+    v_email,
+    crypt(p_password, gen_salt('bf')),
+    v_now,
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    0,
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    jsonb_build_object('full_name', v_name, 'email_verified', true),
+    false,
+    false,
+    v_now,
+    v_now
+  );
+
+  insert into auth.identities (
+    id,
+    user_id,
+    provider_id,
+    identity_data,
+    provider,
+    last_sign_in_at,
+    created_at,
+    updated_at
+  ) values (
+    gen_random_uuid(),
+    v_id,
+    v_id::text,
+    jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true, 'phone_verified', false),
+    'email',
+    v_now,
+    v_now,
+    v_now
+  );
+
+  insert into public.profiles (id, email, full_name, role, class_level, admission_number)
+  values (v_id, v_email, v_name, v_role, v_class, v_adm)
+  on conflict (id) do update
+    set email = excluded.email,
+        full_name = excluded.full_name,
+        role = excluded.role,
+        class_level = excluded.class_level,
+        admission_number = excluded.admission_number
+  returning * into v_profile;
+
+  return to_jsonb(v_profile);
+end;
+$$;
+
+revoke all on function public.admin_create_account(text, text, text, text, text, text) from public, anon;
+grant execute on function public.admin_create_account(text, text, text, text, text, text) to authenticated;
+
+-- Admin RPC: reset any account's portal password.
+create or replace function public.admin_reset_account_password(
+  p_user_id uuid,
+  p_password text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth, extensions
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  if char_length(coalesce(p_password, '')) < 8 then
+    raise exception 'Portal password must be at least 8 characters long.';
+  end if;
+
+  update auth.users
+  set encrypted_password = crypt(p_password, gen_salt('bf')),
+      email_confirmed_at = coalesce(email_confirmed_at, now()),
+      updated_at = now()
+  where id = p_user_id;
+
+  if not found then
+    raise exception 'Account not found.';
+  end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.admin_reset_account_password(uuid, text) from public, anon;
+grant execute on function public.admin_reset_account_password(uuid, text) to authenticated;
+
+-- Admin RPC: delete a non-self account (cascades to identities & profiles).
+create or replace function public.admin_delete_account(p_user_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  if p_user_id = auth.uid() then
+    raise exception 'You cannot delete your own administrator account.';
+  end if;
+
+  delete from auth.users where id = p_user_id;
+  if not found then
+    raise exception 'Account not found.';
+  end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.admin_delete_account(uuid) from public, anon;
+grant execute on function public.admin_delete_account(uuid) to authenticated;
+

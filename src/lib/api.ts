@@ -259,6 +259,87 @@ export async function updateProfile(
   return mapProfile(data as Record<string, unknown>);
 }
 
+const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LOWER = 'abcdefghijkmnpqrstuvwxyz';
+const DIGITS = '23456789';
+const SYMBOLS = '@#$%&*!';
+const ALL_CHARS = UPPER + LOWER + DIGITS + SYMBOLS;
+
+function pickChar(charset: string, value: number): string {
+  return charset[value % charset.length];
+}
+
+export function generatePortalPassword(length = 12): string {
+  const safeLength = Math.max(10, Math.min(24, length));
+  const buf = new Uint32Array(safeLength + 4);
+  crypto.getRandomValues(buf);
+  const chars = [
+    pickChar(UPPER, buf[0]),
+    pickChar(LOWER, buf[1]),
+    pickChar(DIGITS, buf[2]),
+    pickChar(SYMBOLS, buf[3]),
+  ];
+  for (let i = 4; i < safeLength; i += 1) {
+    chars.push(pickChar(ALL_CHARS, buf[i]));
+  }
+  // Fisher-Yates shuffle using crypto random values
+  const shuffleBuf = new Uint32Array(chars.length);
+  crypto.getRandomValues(shuffleBuf);
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = shuffleBuf[i] % (i + 1);
+    const tmp = chars[i];
+    chars[i] = chars[j];
+    chars[j] = tmp;
+  }
+  return chars.join('');
+}
+
+export function generateAdmissionNumber(): string {
+  const year = new Date().getFullYear();
+  const buf = new Uint32Array(4);
+  crypto.getRandomValues(buf);
+  const num = (buf[0] % 9000) + 1000;
+  return `FAZAD/${year}/${num}`;
+}
+
+export async function createAccount(params: {
+  email: string;
+  password: string;
+  fullName: string;
+  role: Role;
+  classLevel?: string;
+  admissionNumber?: string;
+}): Promise<Profile> {
+  const db = requireSupabase();
+  const { data, error } = await db.rpc('admin_create_account', {
+    p_email: params.email.trim().toLowerCase(),
+    p_password: params.password,
+    p_full_name: params.fullName.trim(),
+    p_role: params.role,
+    p_class_level: (params.classLevel ?? '').trim(),
+    p_admission_number: (params.admissionNumber ?? '').trim().toUpperCase(),
+  });
+  if (error) throw new Error(error.message || 'Could not create account.');
+  return mapProfile(data as Record<string, unknown>);
+}
+
+export async function resetAccountPassword(userId: string, newPassword: string): Promise<void> {
+  const db = requireSupabase();
+  const { error } = await db.rpc('admin_reset_account_password', {
+    p_user_id: userId,
+    p_password: newPassword,
+  });
+  if (error) throw new Error(error.message || 'Could not reset password.');
+}
+
+export async function deleteAccount(userId: string): Promise<void> {
+  const db = requireSupabase();
+  const { error } = await db.rpc('admin_delete_account', {
+    p_user_id: userId,
+  });
+  if (error) throw new Error(error.message || 'Could not delete account.');
+}
+
 // ---------------------------------------------------------------------------
 // Media uploads
 // ---------------------------------------------------------------------------

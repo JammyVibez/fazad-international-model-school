@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Ban, Check, Copy, KeyRound, RefreshCw, ShoppingBag } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Ban, Check, Copy, Eye, EyeOff, KeyRound, Lock, RefreshCw, ShoppingBag, X } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
@@ -11,8 +12,8 @@ import {
   generatePins,
   revokePin,
 } from '../lib/schoolApi';
-import { formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
-
+import { useRealtimeTables } from '../lib/useRealtime';
+import { formatDate, getErrorMessage, todayISO } from '../lib/utils';
 import type { IssuedPin, PinOrder, PinType } from '../types';
 import { AdminCard, AdminEmpty, AdminField, AdminLoading, AdminPageHeader } from './AdminUi';
 
@@ -33,14 +34,22 @@ export function AdminPinsPage() {
   const [quantity, setQuantity] = useState('5');
   const [expiresAt, setExpiresAt] = useState(`${new Date().getFullYear() + 1}-12-31`);
   const [studentEmail, setStudentEmail] = useState('');
+  const [pinPassword, setPinPassword] = useState('');
+  const [showPinPassword, setShowPinPassword] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState<IssuedPin[]>([]);
   const [busyOrder, setBusyOrder] = useState<string | null>(null);
   const [busyPin, setBusyPin] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
+  // Confirm order password modal
+  const [confirmTarget, setConfirmTarget] = useState<PinOrder | null>(null);
+  const [orderPassword, setOrderPassword] = useState('');
+  const [showOrderPassword, setShowOrderPassword] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+
   const load = useCallback(async (silent = false) => {
-        if (!silent) setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [nextPins, nextOrders] = await Promise.all([fetchPins(), fetchPinOrders()]);
@@ -89,12 +98,23 @@ export function AdminPinsPage() {
       setError('Choose an expiry date.');
       return;
     }
+    if (!pinPassword.trim()) {
+      setError('Enter the PIN generation authorization password before generating PINs.');
+      return;
+    }
     setGenerating(true);
     setError(null);
     setGenerated([]);
     try {
-      const created = await generatePins({ type, quantity: count, expiresAt, studentEmail });
+      const created = await generatePins({
+        type,
+        quantity: count,
+        expiresAt,
+        studentEmail,
+        authPassword: pinPassword,
+      });
       setGenerated(created);
+      setPinPassword('');
       setSuccess(`${created.length} ${type} PIN${created.length > 1 ? 's' : ''} generated.`);
       await load();
     } catch (err) {
@@ -118,15 +138,32 @@ export function AdminPinsPage() {
     }
   };
 
-  const handleConfirmOrder = async (order: PinOrder) => {
-    setBusyOrder(order.id);
+  const openConfirmOrderModal = (order: PinOrder) => {
+    setConfirmTarget(order);
+    setOrderPassword('');
+    setShowOrderPassword(false);
+    setConfirmError(null);
+  };
+
+  const handleConfirmOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!confirmTarget) return;
+    if (!orderPassword.trim()) {
+      setConfirmError('Enter the PIN generation password to authorize issuing this PIN.');
+      return;
+    }
+    setBusyOrder(confirmTarget.id);
+    setConfirmError(null);
     setError(null);
     try {
-      const pin = await confirmPinOrder(order.id);
+      const pin = await confirmPinOrder(confirmTarget.id, orderPassword);
+      const ref = confirmTarget.reference;
+      setConfirmTarget(null);
+      setOrderPassword('');
       await load();
-      setSuccess(`Payment confirmed for ${order.reference}. PIN: ${pin.code}`);
+      setSuccess(`Payment confirmed for ${ref}. PIN: ${pin.code}`);
     } catch (err) {
-      setError(getErrorMessage(err));
+      setConfirmError(getErrorMessage(err));
     } finally {
       setBusyOrder(null);
     }
@@ -205,7 +242,10 @@ export function AdminPinsPage() {
         </div>
       </div>
 
-      <AdminCard title="Generate PIN Codes" description="Administrator only. Generate up to 20 readable PINs at once. A PIN becomes usable immediately and expires on the date you choose.">
+      <AdminCard
+        title="Generate PIN Codes"
+        description="Administrator only. Enter the PIN authorization password to generate up to 20 readable result or admission PINs."
+      >
         <form className="admin-inline-form" onSubmit={handleGenerate} noValidate>
           <AdminField label="PIN Type" htmlFor="pin-gen-type">
             <select id="pin-gen-type" value={type} onChange={(event) => setType(event.target.value as PinType)}>
@@ -222,9 +262,30 @@ export function AdminPinsPage() {
           <AdminField label="Student Email (optional)" htmlFor="pin-gen-email">
             <input id="pin-gen-email" type="email" value={studentEmail} onChange={(event) => setStudentEmail(event.target.value)} placeholder="student@email.com" />
           </AdminField>
+          <AdminField label="Authorization Password" htmlFor="pin-gen-password">
+            <div className="admin-row-actions">
+              <input
+                id="pin-gen-password"
+                type={showPinPassword ? 'text' : 'password'}
+                value={pinPassword}
+                onChange={(event) => setPinPassword(event.target.value)}
+                placeholder="Required to generate"
+                autoComplete="off"
+                required
+              />
+              <button
+                type="button"
+                className="btn btn--outline-navy btn--sm"
+                onClick={() => setShowPinPassword((v) => !v)}
+                aria-label={showPinPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPinPassword ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+              </button>
+            </div>
+          </AdminField>
           <button type="submit" className="btn btn--gold" disabled={generating}>
-            {generating ? <Spinner /> : <KeyRound size={17} aria-hidden="true" />}
-            {generating ? 'Generating…' : 'Generate PINs'}
+            {generating ? <Spinner /> : <Lock size={16} aria-hidden="true" />}
+            {generating ? 'Verifying…' : 'Generate PINs'}
           </button>
         </form>
 
@@ -285,7 +346,7 @@ export function AdminPinsPage() {
                     <td>
                       {order.status === 'pending' ? (
                         <div className="admin-row-actions">
-                          <button type="button" className="btn btn--gold btn--sm" onClick={() => void handleConfirmOrder(order)} disabled={busyOrder === order.id}>
+                          <button type="button" className="btn btn--gold btn--sm" onClick={() => openConfirmOrderModal(order)} disabled={busyOrder === order.id}>
                             {busyOrder === order.id ? <Spinner /> : <Check size={15} aria-hidden="true" />}
                             Confirm Paid
                           </button>
@@ -362,6 +423,76 @@ export function AdminPinsPage() {
           </div>
         )}
       </AdminCard>
+
+      {/* Authorization modal for confirming a PIN request */}
+      {confirmTarget &&
+        createPortal(
+          <div
+            className="modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !busyOrder) setConfirmTarget(null);
+            }}
+          >
+            <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-pin-title">
+              <div className="admin-modal__head">
+                <div>
+                  <span className="eyebrow">PIN Authorization</span>
+                  <h2 id="confirm-pin-title">Confirm & Issue PIN</h2>
+                </div>
+                <button
+                  type="button"
+                  className="admin-icon-btn"
+                  onClick={() => setConfirmTarget(null)}
+                  aria-label="Close modal"
+                  disabled={Boolean(busyOrder)}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <form onSubmit={handleConfirmOrder} noValidate>
+                <div className="admin-modal__body">
+                  {confirmError && <Alert tone="error">{confirmError}</Alert>}
+                  <p className="admin-field__hint" style={{ marginBottom: 14 }}>
+                    Enter the PIN generation authorization password to mark <strong>{confirmTarget.reference}</strong> ({confirmTarget.full_name}) as paid and generate a <strong>{confirmTarget.pin_type}</strong> PIN.
+                  </p>
+                  <AdminField label="Authorization Password" htmlFor="order-auth-password">
+                    <div className="admin-row-actions">
+                      <input
+                        id="order-auth-password"
+                        type={showOrderPassword ? 'text' : 'password'}
+                        value={orderPassword}
+                        onChange={(event) => setOrderPassword(event.target.value)}
+                        placeholder="Enter PIN generation password"
+                        autoComplete="off"
+                        autoFocus
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="btn btn--outline-navy btn--sm"
+                        onClick={() => setShowOrderPassword((v) => !v)}
+                        aria-label={showOrderPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showOrderPassword ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+                      </button>
+                    </div>
+                  </AdminField>
+                </div>
+                <div className="admin-modal__foot">
+                  <button type="button" className="btn btn--outline-navy" onClick={() => setConfirmTarget(null)} disabled={Boolean(busyOrder)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn--gold" disabled={Boolean(busyOrder)}>
+                    {busyOrder ? <Spinner /> : <Lock size={16} aria-hidden="true" />}
+                    {busyOrder ? 'Verifying…' : 'Confirm & Issue PIN'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

@@ -235,43 +235,27 @@ function randomBlock(length: number): string {
   return result;
 }
 
-function makePinCode(type: PinType, existing: string[]): string {
-  const prefix = type === 'admission' ? 'ADM' : 'RES';
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const code = `FZAD-${prefix}-${randomBlock(4)}-${randomBlock(4)}`;
-    if (!existing.includes(code)) return code;
-  }
-  return `FZAD-${prefix}-${randomBlock(4)}-${randomBlock(4)}-${Date.now().toString(36).slice(-3).toUpperCase()}`;
-}
-
 export async function generatePins(params: {
   type: PinType;
   quantity: number;
   expiresAt: string;
   studentEmail?: string;
+  authPassword: string;
 }): Promise<IssuedPin[]> {
-  const quantity = Math.max(1, Math.min(20, Math.floor(params.quantity)));
-  const existing = await fetchPins();
-  const codes = existing.map((pin) => pin.code.toUpperCase());
-  const created: IssuedPin[] = [];
-  for (let i = 0; i < quantity; i += 1) {
-    const code = makePinCode(params.type, codes);
-    codes.push(code);
-    created.push({
-      id: newId('pin'),
-      code,
-      type: params.type,
-      status: 'active',
-      expires_at: params.expiresAt,
-      student_email: params.studentEmail?.trim() || '',
-      order_id: null,
-      used_at: null,
-      created_at: new Date().toISOString(),
-    });
+  const password = params.authPassword;
+  if (!password.trim()) {
+    throw new Error('Enter the PIN generation password to continue.');
   }
+  const quantity = Math.max(1, Math.min(20, Math.floor(params.quantity)));
   const db = requireDb();
-  const { data, error } = await db.from('issued_pins').insert(created).select();
-  if (error) throw new Error(`Could not generate PIN codes: ${error.message}`);
+  const { data, error } = await db.rpc('admin_generate_pins', {
+    p_type: params.type,
+    p_quantity: quantity,
+    p_expires_at: params.expiresAt,
+    p_student_email: params.studentEmail?.trim() || '',
+    p_auth_password: password,
+  });
+  if (error) throw new Error(error.message || 'Could not generate PIN codes.');
   return (data ?? []) as IssuedPin[];
 }
 
@@ -306,39 +290,17 @@ export async function createPinOrder(params: {
   return data as PinOrder;
 }
 
-export async function confirmPinOrder(orderId: string): Promise<IssuedPin> {
-  const orders = await fetchPinOrders();
-  const order = orders.find((item) => item.id === orderId);
-  if (!order) throw new Error('PIN order not found.');
-  if (order.status === 'paid' && order.pin_code) throw new Error('This order has already been confirmed.');
-  const existing = await fetchPins();
-  const pinId = newId('pin');
-  const code = makePinCode(
-    order.pin_type,
-    existing.map((item) => item.code),
-  );
-  const expiresAt = `${new Date().getFullYear() + 1}-12-31`;
+export async function confirmPinOrder(orderId: string, authPassword: string): Promise<IssuedPin> {
+  if (!authPassword.trim()) {
+    throw new Error('Enter the PIN generation password to confirm and issue this PIN.');
+  }
   const db = requireDb();
-  const { data: pinData, error: pinError } = await db
-    .from('issued_pins')
-    .insert({
-      id: pinId,
-      code,
-      type: order.pin_type,
-      status: 'active',
-      expires_at: expiresAt,
-      student_email: order.email,
-      order_id: order.id,
-    })
-    .select()
-    .single();
-  if (pinError) throw new Error(`Could not generate the PIN: ${pinError.message}`);
-  const { error: orderError } = await db
-    .from('pin_orders')
-    .update({ status: 'paid', pin_code: code, paid_at: new Date().toISOString() })
-    .eq('id', orderId);
-  if (orderError) throw new Error(`Could not update the order: ${orderError.message}`);
-  return pinData as IssuedPin;
+  const { data, error } = await db.rpc('admin_confirm_pin_order', {
+    p_order_id: orderId,
+    p_auth_password: authPassword,
+  });
+  if (error) throw new Error(error.message || 'Could not confirm the PIN order.');
+  return data as IssuedPin;
 }
 
 export async function cancelPinOrder(orderId: string): Promise<void> {
