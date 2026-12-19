@@ -15,6 +15,7 @@ const QUICK_LINKS = [
   { label: 'Noticeboard', to: '/noticeboard' },
   { label: 'E-Learning', to: '/elearning' },
   { label: 'Results Checker', to: '/results' },
+  { label: 'Fees & Receipts', to: '/fees' },
   { label: 'PIN Shop', to: '/pin-shop' },
   { label: 'School Store', to: '/marketplace' },
   { label: 'Contact', to: '/contact' },

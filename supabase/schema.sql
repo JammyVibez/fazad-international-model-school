@@ -1174,3 +1174,913 @@ $$;
 revoke all on function public.admin_delete_account(uuid) from public, anon;
 grant execute on function public.admin_delete_account(uuid) to authenticated;
 
+-- ---------------------------------------------------------------------------
+-- Online Registration Portal: admission documents, students & teachers tables
+-- ---------------------------------------------------------------------------
+
+alter table public.admissions add column if not exists passport_path text not null default '';
+alter table public.admissions add column if not exists birth_cert_path text not null default '';
+alter table public.admissions add column if not exists prev_report_path text not null default '';
+alter table public.admissions add column if not exists transfer_cert_path text not null default '';
+alter table public.admissions add column if not exists payment_proof_path text not null default '';
+alter table public.admissions add column if not exists admission_number text not null default '';
+alter table public.admissions add column if not exists approved_at timestamptz;
+
+create table if not exists public.students (
+  id text primary key default 'stu_' || gen_random_uuid()::text,
+  admission_number text not null unique,
+  full_name text not null check (char_length(full_name) between 2 and 120),
+  date_of_birth date,
+  gender text not null default '',
+  class_level text not null default '',
+  parent_name text not null default '',
+  phone text not null default '',
+  email text not null default '',
+  passport_path text not null default '',
+  birth_cert_path text not null default '',
+  prev_report_path text not null default '',
+  transfer_cert_path text not null default '',
+  payment_proof_path text not null default '',
+  admission_id text,
+  profile_id uuid references auth.users (id) on delete set null,
+  status text not null default 'active' check (status in ('active', 'graduated', 'withdrawn', 'suspended')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.teachers (
+  id text primary key default 'tch_' || gen_random_uuid()::text,
+  staff_id text not null unique,
+  full_name text not null check (char_length(full_name) between 2 and 120),
+  email text not null default '',
+  phone text not null default '',
+  subject text not null default '',
+  class_level text not null default '',
+  qualification text not null default '',
+  profile_id uuid references auth.users (id) on delete set null,
+  status text not null default 'active' check (status in ('active', 'on_leave', 'inactive')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists students_touch_updated_at on public.students;
+create trigger students_touch_updated_at
+  before update on public.students
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists teachers_touch_updated_at on public.teachers;
+create trigger teachers_touch_updated_at
+  before update on public.teachers
+  for each row execute function public.touch_updated_at();
+
+alter table public.students enable row level security;
+alter table public.teachers enable row level security;
+
+drop policy if exists "students_admin_all" on public.students;
+create policy "students_admin_all" on public.students
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "students_academic_read" on public.students;
+create policy "students_academic_read" on public.students
+  for select to authenticated using (public.is_academic_staff());
+
+drop policy if exists "students_self_read" on public.students;
+create policy "students_self_read" on public.students
+  for select to authenticated using (
+    profile_id = auth.uid() or exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role = 'student'
+        and upper(replace(p.admission_number, ' ', '')) = upper(replace(students.admission_number, ' ', ''))
+    )
+  );
+
+drop policy if exists "teachers_admin_all" on public.teachers;
+create policy "teachers_admin_all" on public.teachers
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "teachers_staff_read" on public.teachers;
+create policy "teachers_staff_read" on public.teachers
+  for select to authenticated using (public.is_academic_staff());
+
+-- Enable Realtime for students & teachers tables.
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['students', 'teachers'] loop
+    execute format('alter table public.%I replica identity full', t);
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- Private storage bucket for applicant documents (passports, birth certs, etc.).
+-- Applicants can upload new files; ONLY admins may read or delete them (via signed URLs).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'admission-documents',
+  'admission-documents',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "admission_docs_public_upload" on storage.objects;
+create policy "admission_docs_public_upload" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'admission-documents' and name like 'applications/%');
+
+drop policy if exists "admission_docs_admin_read" on storage.objects;
+create policy "admission_docs_admin_read" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'admission-documents' and public.is_admin());
+
+drop policy if exists "admission_docs_admin_delete" on storage.objects;
+create policy "admission_docs_admin_delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'admission-documents' and public.is_admin());
+
+-- Sequential unique admission number generator: FAZAD/YYYY/0001
+create or replace function public._next_admission_number()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := extract(year from current_date)::text;
+  v_prefix text := 'FAZAD/' || v_year || '/';
+  v_seq integer;
+  v_candidate text;
+begin
+  perform pg_advisory_xact_lock(hashtext('fazad_admission_seq_' || v_year));
+
+  select coalesce(max(
+    case
+      when split_part(admission_number, '/', 3) ~ '^[0-9]+$'
+      then split_part(admission_number, '/', 3)::integer
+      else 0
+    end
+  ), 0) + 1
+  into v_seq
+  from (
+    select admission_number from public.students where admission_number like v_prefix || '%'
+    union all
+    select admission_number from public.admissions where admission_number like v_prefix || '%'
+    union all
+    select admission_number from public.profiles where admission_number like v_prefix || '%'
+  ) existing;
+
+  loop
+    v_candidate := v_prefix || lpad(v_seq::text, 4, '0');
+    exit when not exists (select 1 from public.students where upper(admission_number) = upper(v_candidate))
+          and not exists (select 1 from public.admissions where upper(admission_number) = upper(v_candidate));
+    v_seq := v_seq + 1;
+  end loop;
+
+  return v_candidate;
+end;
+$$;
+
+revoke all on function public._next_admission_number() from public, anon, authenticated;
+
+-- Sequential unique staff ID generator: TCH/YYYY/001
+create or replace function public._next_staff_id()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_year text := extract(year from current_date)::text;
+  v_prefix text := 'TCH/' || v_year || '/';
+  v_seq integer;
+  v_candidate text;
+begin
+  perform pg_advisory_xact_lock(hashtext('fazad_teacher_seq_' || v_year));
+
+  select coalesce(max(
+    case
+      when split_part(staff_id, '/', 3) ~ '^[0-9]+$'
+      then split_part(staff_id, '/', 3)::integer
+      else 0
+    end
+  ), 0) + 1
+  into v_seq
+  from public.teachers
+  where staff_id like v_prefix || '%';
+
+  loop
+    v_candidate := v_prefix || lpad(v_seq::text, 3, '0');
+    exit when not exists (select 1 from public.teachers where upper(staff_id) = upper(v_candidate));
+    v_seq := v_seq + 1;
+  end loop;
+
+  return v_candidate;
+end;
+$$;
+
+revoke all on function public._next_staff_id() from public, anon, authenticated;
+
+-- Update submit_admission_with_pin to require passport photo & save optional documents.
+create or replace function public.submit_admission_with_pin(p_pin text, p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_pin public.issued_pins%rowtype;
+  v_id text;
+  v_passport text := coalesce(trim(p_payload ->> 'passport_path'), '');
+begin
+  select * into v_pin
+  from public.issued_pins
+  where upper(code) = upper(trim(p_pin)) and type = 'admission'
+  for update;
+
+  if not found then
+    raise exception 'This admission PIN is not valid. Check the code and try again.';
+  end if;
+  if v_pin.status = 'used' then
+    raise exception 'This admission PIN has already been used.';
+  end if;
+  if v_pin.status = 'revoked' then
+    raise exception 'This admission PIN has been revoked. Contact the school office.';
+  end if;
+  if v_pin.status <> 'active' or v_pin.expires_at < current_date then
+    raise exception 'This admission PIN has expired. Contact the school office.';
+  end if;
+  if v_passport = '' or v_passport not like 'applications/%' then
+    raise exception 'A passport photograph is required to submit your registration.';
+  end if;
+
+  insert into public.admissions (
+    student_name, date_of_birth, gender, class_applying, parent_name, phone, email, additional_info,
+    passport_path, birth_cert_path, prev_report_path, transfer_cert_path, payment_proof_path,
+    pin_code, status
+  ) values (
+    trim(p_payload ->> 'student_name'),
+    (p_payload ->> 'date_of_birth')::date,
+    p_payload ->> 'gender',
+    p_payload ->> 'class_applying',
+    trim(p_payload ->> 'parent_name'),
+    trim(p_payload ->> 'phone'),
+    lower(trim(p_payload ->> 'email')),
+    coalesce(trim(p_payload ->> 'additional_info'), ''),
+    v_passport,
+    coalesce(trim(p_payload ->> 'birth_cert_path'), ''),
+    coalesce(trim(p_payload ->> 'prev_report_path'), ''),
+    coalesce(trim(p_payload ->> 'transfer_cert_path'), ''),
+    coalesce(trim(p_payload ->> 'payment_proof_path'), ''),
+    v_pin.code,
+    'new'
+  ) returning id into v_id;
+
+  update public.issued_pins
+  set status = 'used', used_at = now()
+  where id = v_pin.id;
+
+  return jsonb_build_object('id', v_id);
+end;
+$$;
+
+grant execute on function public.submit_admission_with_pin(text, jsonb) to anon, authenticated;
+
+-- Admin RPC: approve admission registration -> auto-generate admission number + add to students table.
+create or replace function public.admin_approve_admission(
+  p_admission_id text,
+  p_class_level text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_adm public.admissions%rowtype;
+  v_adm_no text;
+  v_class text;
+  v_student public.students%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  select * into v_adm
+  from public.admissions
+  where id = p_admission_id
+  for update;
+
+  if not found then
+    raise exception 'Admission application not found.';
+  end if;
+
+  -- Idempotent if already approved
+  if v_adm.admission_number <> '' then
+    select * into v_student
+    from public.students
+    where admission_number = v_adm.admission_number
+    limit 1;
+    if found then
+      return jsonb_build_object('admission_number', v_adm.admission_number, 'student', to_jsonb(v_student), 'already_approved', true);
+    end if;
+    v_adm_no := v_adm.admission_number;
+  else
+    v_adm_no := public._next_admission_number();
+  end if;
+
+  v_class := coalesce(nullif(trim(coalesce(p_class_level, '')), ''), v_adm.class_applying);
+
+  insert into public.students (
+    admission_number, full_name, date_of_birth, gender, class_level,
+    parent_name, phone, email,
+    passport_path, birth_cert_path, prev_report_path, transfer_cert_path, payment_proof_path,
+    admission_id, status
+  ) values (
+    v_adm_no,
+    v_adm.student_name,
+    v_adm.date_of_birth,
+    v_adm.gender,
+    v_class,
+    v_adm.parent_name,
+    v_adm.phone,
+    v_adm.email,
+    coalesce(v_adm.passport_path, ''),
+    coalesce(v_adm.birth_cert_path, ''),
+    coalesce(v_adm.prev_report_path, ''),
+    coalesce(v_adm.transfer_cert_path, ''),
+    coalesce(v_adm.payment_proof_path, ''),
+    v_adm.id,
+    'active'
+  )
+  on conflict (admission_number) do update
+    set class_level = excluded.class_level,
+        status = 'active'
+  returning * into v_student;
+
+  update public.admissions
+  set status = 'enrolled',
+      admission_number = v_adm_no,
+      class_applying = v_class,
+      approved_at = coalesce(approved_at, now())
+  where id = v_adm.id;
+
+  return jsonb_build_object(
+    'admission_number', v_adm_no,
+    'student', to_jsonb(v_student),
+    'already_approved', false
+  );
+end;
+$$;
+
+revoke all on function public.admin_approve_admission(text, text) from public, anon;
+grant execute on function public.admin_approve_admission(text, text) to authenticated;
+
+-- Helper RPCs for creating students & teachers manually with auto IDs.
+create or replace function public.admin_create_student(
+  p_full_name text,
+  p_class_level text,
+  p_gender text default '',
+  p_date_of_birth date default null,
+  p_parent_name text default '',
+  p_phone text default '',
+  p_email text default '',
+  p_admission_number text default ''
+)
+returns public.students
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_adm_no text := upper(trim(coalesce(p_admission_number, '')));
+  v_student public.students%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+  if char_length(trim(coalesce(p_full_name, ''))) < 2 then
+    raise exception 'Enter the student full name.';
+  end if;
+  if v_adm_no = '' then
+    v_adm_no := public._next_admission_number();
+  end if;
+
+  insert into public.students (
+    admission_number, full_name, class_level, gender, date_of_birth,
+    parent_name, phone, email, status
+  ) values (
+    v_adm_no,
+    trim(p_full_name),
+    trim(coalesce(p_class_level, '')),
+    trim(coalesce(p_gender, '')),
+    p_date_of_birth,
+    trim(coalesce(p_parent_name, '')),
+    trim(coalesce(p_phone, '')),
+    lower(trim(coalesce(p_email, ''))),
+    'active'
+  ) returning * into v_student;
+
+  return v_student;
+end;
+$$;
+
+revoke all on function public.admin_create_student(text, text, text, date, text, text, text, text) from public, anon;
+grant execute on function public.admin_create_student(text, text, text, date, text, text, text, text) to authenticated;
+
+create or replace function public.admin_create_teacher(
+  p_full_name text,
+  p_email text default '',
+  p_phone text default '',
+  p_subject text default '',
+  p_class_level text default '',
+  p_qualification text default '',
+  p_staff_id text default ''
+)
+returns public.teachers
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_staff_id text := upper(trim(coalesce(p_staff_id, '')));
+  v_teacher public.teachers%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+  if char_length(trim(coalesce(p_full_name, ''))) < 2 then
+    raise exception 'Enter the teacher full name.';
+  end if;
+  if v_staff_id = '' then
+    v_staff_id := public._next_staff_id();
+  end if;
+
+  insert into public.teachers (
+    staff_id, full_name, email, phone, subject, class_level, qualification, status
+  ) values (
+    v_staff_id,
+    trim(p_full_name),
+    lower(trim(coalesce(p_email, ''))),
+    trim(coalesce(p_phone, '')),
+    trim(coalesce(p_subject, '')),
+    trim(coalesce(p_class_level, '')),
+    trim(coalesce(p_qualification, '')),
+    'active'
+  ) returning * into v_teacher;
+
+  return v_teacher;
+end;
+$$;
+
+revoke all on function public.admin_create_teacher(text, text, text, text, text, text, text) from public, anon;
+grant execute on function public.admin_create_teacher(text, text, text, text, text, text, text) to authenticated;
+
+-- Upgrade admin_create_account to also auto-link/insert into students or teachers tables.
+create or replace function public.admin_create_account(
+  p_email text,
+  p_password text,
+  p_full_name text,
+  p_role text,
+  p_class_level text default '',
+  p_admission_number text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth, extensions
+as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_name text := trim(coalesce(p_full_name, ''));
+  v_role text := lower(trim(coalesce(p_role, '')));
+  v_class text := trim(coalesce(p_class_level, ''));
+  v_adm text := upper(trim(coalesce(p_admission_number, '')));
+  v_id uuid := gen_random_uuid();
+  v_now timestamptz := now();
+  v_profile public.profiles%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+
+  if v_email = '' or position('@' in v_email) <= 1 then
+    raise exception 'Please enter a valid email address.';
+  end if;
+  if char_length(coalesce(p_password, '')) < 8 then
+    raise exception 'Portal password must be at least 8 characters long.';
+  end if;
+  if char_length(v_name) < 2 then
+    raise exception 'Please enter the full name.';
+  end if;
+  if v_role not in ('admin', 'editor', 'teacher', 'student') then
+    raise exception 'Invalid account role.';
+  end if;
+  if exists (select 1 from auth.users where lower(email) = v_email) then
+    raise exception 'An account with this email already exists.';
+  end if;
+
+  if v_role = 'student' and v_adm = '' then
+    v_adm := public._next_admission_number();
+  end if;
+
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
+    phone_change, phone_change_token, email_change_token_current, reauthentication_token,
+    email_change_confirm_status, raw_app_meta_data, raw_user_meta_data,
+    is_sso_user, is_anonymous, created_at, updated_at
+  ) values (
+    '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated',
+    v_email, crypt(p_password, gen_salt('bf')), v_now,
+    '', '', '', '', '', '', '', '', 0,
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    jsonb_build_object('full_name', v_name, 'email_verified', true),
+    false, false, v_now, v_now
+  );
+
+  insert into auth.identities (
+    id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+  ) values (
+    gen_random_uuid(), v_id, v_id::text,
+    jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true, 'phone_verified', false),
+    'email', v_now, v_now, v_now
+  );
+
+  insert into public.profiles (id, email, full_name, role, class_level, admission_number)
+  values (v_id, v_email, v_name, v_role, v_class, v_adm)
+  on conflict (id) do update
+    set email = excluded.email,
+        full_name = excluded.full_name,
+        role = excluded.role,
+        class_level = excluded.class_level,
+        admission_number = excluded.admission_number
+  returning * into v_profile;
+
+  if v_role = 'student' then
+    insert into public.students (admission_number, full_name, class_level, email, profile_id, status)
+    values (v_adm, v_name, v_class, v_email, v_id, 'active')
+    on conflict (admission_number) do update
+      set profile_id = v_id,
+          email = case when public.students.email = '' then excluded.email else public.students.email end;
+  elsif v_role = 'teacher' then
+    if exists (select 1 from public.teachers where lower(email) = v_email) then
+      update public.teachers set profile_id = v_id, class_level = case when v_class <> '' then v_class else class_level end where lower(email) = v_email;
+    else
+      insert into public.teachers (staff_id, full_name, email, class_level, profile_id, status)
+      values (public._next_staff_id(), v_name, v_email, v_class, v_id, 'active');
+    end if;
+  end if;
+
+  return to_jsonb(v_profile);
+end;
+$$;
+
+-- ==========================================================================
+-- Fees & Payment Receipt Uploads (School Fee, Report Card Fee, Software Fee)
+-- ==========================================================================
+
+create table if not exists public.fee_items (
+  id text primary key default ('fee_' || gen_random_uuid()::text),
+  fee_type text not null check (fee_type in ('school_fee', 'report_card_fee', 'software_fee')),
+  title text not null,
+  description text not null default '',
+  amount numeric(12, 2) not null default 0 check (amount >= 0),
+  class_level text not null default '',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.fee_settings (
+  id text primary key default 'main',
+  bank_name text not null default '',
+  account_name text not null default '',
+  account_number text not null default '',
+  payment_instructions text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.fee_payments (
+  id text primary key default ('fpay_' || gen_random_uuid()::text),
+  reference text unique not null,
+  fee_type text not null check (fee_type in ('school_fee', 'report_card_fee', 'software_fee')),
+  fee_title text not null,
+  student_name text not null,
+  admission_number text not null default '',
+  class_level text not null,
+  session text not null,
+  term text not null,
+  payer_name text not null,
+  phone text not null,
+  email text not null default '',
+  amount_paid numeric(12, 2) not null check (amount_paid > 0),
+  payment_method text not null default 'Bank Transfer',
+  payment_date date not null default current_date,
+  receipt_path text not null,
+  note text not null default '',
+  status text not null default 'pending' check (status in ('pending', 'verified', 'rejected')),
+  admin_note text not null default '',
+  verified_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists fee_items_touch_updated_at on public.fee_items;
+create trigger fee_items_touch_updated_at
+  before update on public.fee_items
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists fee_settings_touch_updated_at on public.fee_settings;
+create trigger fee_settings_touch_updated_at
+  before update on public.fee_settings
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists fee_payments_touch_updated_at on public.fee_payments;
+create trigger fee_payments_touch_updated_at
+  before update on public.fee_payments
+  for each row execute function public.touch_updated_at();
+
+-- Enable RLS
+alter table public.fee_items enable row level security;
+alter table public.fee_settings enable row level security;
+alter table public.fee_payments enable row level security;
+
+-- fee_items policies
+drop policy if exists "fee_items_public_read" on public.fee_items;
+create policy "fee_items_public_read"
+  on public.fee_items for select
+  to anon, authenticated
+  using (is_active = true or public.is_admin());
+
+drop policy if exists "fee_items_admin_write" on public.fee_items;
+create policy "fee_items_admin_write"
+  on public.fee_items for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- fee_settings policies
+drop policy if exists "fee_settings_public_read" on public.fee_settings;
+create policy "fee_settings_public_read"
+  on public.fee_settings for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "fee_settings_admin_write" on public.fee_settings;
+create policy "fee_settings_admin_write"
+  on public.fee_settings for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- fee_payments policies (private receipts: only admins can read/update/delete directly)
+drop policy if exists "fee_payments_admin_all" on public.fee_payments;
+create policy "fee_payments_admin_all"
+  on public.fee_payments for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Grants
+grant select on public.fee_items to anon, authenticated;
+grant insert, update, delete on public.fee_items to authenticated;
+grant select on public.fee_settings to anon, authenticated;
+grant insert, update, delete on public.fee_settings to authenticated;
+grant select, insert, update, delete on public.fee_payments to authenticated;
+
+-- Seed the 3 default fee categories (amount 0 means admin will set the official fee)
+insert into public.fee_items (id, fee_type, title, description, amount, class_level, is_active, sort_order)
+values
+  ('fee_school_default', 'school_fee', 'School Fee', 'Termly tuition and classroom learning fees. Upload your payment receipt for bursary verification.', 0, '', true, 1),
+  ('fee_report_card_default', 'report_card_fee', 'Report Card Fee', 'Termly report card processing, printing, and result portal access fee.', 0, '', true, 2),
+  ('fee_software_default', 'software_fee', 'Software Fee', 'School portal, digital learning platform, and student records software fee.', 0, '', true, 3)
+on conflict (id) do nothing;
+
+insert into public.fee_settings (id, bank_name, account_name, account_number, payment_instructions)
+values ('main', '', '', '', '')
+on conflict (id) do nothing;
+
+-- Private storage bucket for payment receipt pictures / PDFs
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-receipts',
+  'payment-receipts',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do update
+  set public = false,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+drop policy if exists "payment_receipts_public_upload" on storage.objects;
+create policy "payment_receipts_public_upload"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (
+    bucket_id = 'payment-receipts'
+    and name like 'receipts/%'
+    and position('..' in name) = 0
+  );
+
+drop policy if exists "payment_receipts_admin_read" on storage.objects;
+create policy "payment_receipts_admin_read"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'payment-receipts' and public.is_admin());
+
+drop policy if exists "payment_receipts_admin_delete" on storage.objects;
+create policy "payment_receipts_admin_delete"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'payment-receipts' and public.is_admin());
+
+-- Realtime support
+alter table public.fee_items replica identity full;
+alter table public.fee_settings replica identity full;
+alter table public.fee_payments replica identity full;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fee_items'
+  ) then
+    alter publication supabase_realtime add table public.fee_items;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fee_settings'
+  ) then
+    alter publication supabase_realtime add table public.fee_settings;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'fee_payments'
+  ) then
+    alter publication supabase_realtime add table public.fee_payments;
+  end if;
+end $$;
+
+-- RPC: public submission of fee payment with required receipt picture path
+create or replace function public.submit_fee_payment(p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_fee_type text := lower(trim(coalesce(p_payload->>'fee_type', '')));
+  v_fee_title text := trim(coalesce(p_payload->>'fee_title', ''));
+  v_student_name text := trim(coalesce(p_payload->>'student_name', ''));
+  v_admission_number text := upper(trim(coalesce(p_payload->>'admission_number', '')));
+  v_class_level text := trim(coalesce(p_payload->>'class_level', ''));
+  v_session text := trim(coalesce(p_payload->>'session', ''));
+  v_term text := trim(coalesce(p_payload->>'term', ''));
+  v_payer_name text := trim(coalesce(p_payload->>'payer_name', ''));
+  v_phone text := trim(coalesce(p_payload->>'phone', ''));
+  v_email text := lower(trim(coalesce(p_payload->>'email', '')));
+  v_amount numeric(12, 2);
+  v_method text := trim(coalesce(p_payload->>'payment_method', 'Bank Transfer'));
+  v_date date := current_date;
+  v_receipt_path text := trim(coalesce(p_payload->>'receipt_path', ''));
+  v_note text := trim(coalesce(p_payload->>'note', ''));
+  v_id text := 'fpay_' || gen_random_uuid()::text;
+  v_ref text;
+  v_chars text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v_suffix text := '';
+  v_i integer;
+begin
+  if v_fee_type not in ('school_fee', 'report_card_fee', 'software_fee') then
+    raise exception 'Please select a valid fee type (School Fee, Report Card Fee or Software Fee).';
+  end if;
+
+  if v_fee_title = '' then
+    v_fee_title := case v_fee_type
+      when 'school_fee' then 'School Fee'
+      when 'report_card_fee' then 'Report Card Fee'
+      else 'Software Fee'
+    end;
+  end if;
+
+  if length(v_student_name) < 2 then
+    raise exception 'Enter the student’s full name.';
+  end if;
+  if v_class_level = '' then
+    raise exception 'Select the student’s class level.';
+  end if;
+  if v_session = '' or v_term = '' then
+    raise exception 'Select the academic session and term.';
+  end if;
+  if length(v_payer_name) < 2 then
+    raise exception 'Enter the parent or payer’s name.';
+  end if;
+  if length(regexp_replace(v_phone, '[^0-9]', '', 'g')) < 7 then
+    raise exception 'Enter a valid phone number.';
+  end if;
+
+  begin
+    v_amount := (p_payload->>'amount_paid')::numeric(12, 2);
+  exception when others then
+    raise exception 'Enter a valid payment amount.';
+  end;
+
+  if v_amount is null or v_amount <= 0 then
+    raise exception 'Payment amount must be greater than zero.';
+  end if;
+
+  if nullif(trim(coalesce(p_payload->>'payment_date', '')), '') is not null then
+    begin
+      v_date := (p_payload->>'payment_date')::date;
+    exception when others then
+      v_date := current_date;
+    end;
+  end if;
+
+  if v_receipt_path = '' or v_receipt_path not like 'receipts/%' or position('..' in v_receipt_path) > 0 then
+    raise exception 'Please upload a clear picture or PDF of your payment receipt.';
+  end if;
+
+  if v_method = '' then
+    v_method := 'Bank Transfer';
+  end if;
+
+  for v_i in 1..6 loop
+    v_suffix := v_suffix || substr(v_chars, 1 + (get_byte(extensions.gen_random_bytes(1), 0) % length(v_chars)), 1);
+  end loop;
+  v_ref := 'FZ-FEE-' || to_char(current_date, 'YYYY') || '-' || v_suffix;
+
+  insert into public.fee_payments (
+    id, reference, fee_type, fee_title, student_name, admission_number,
+    class_level, session, term, payer_name, phone, email,
+    amount_paid, payment_method, payment_date, receipt_path, note, status
+  ) values (
+    v_id, v_ref, v_fee_type, v_fee_title, v_student_name, v_admission_number,
+    v_class_level, v_session, v_term, v_payer_name, v_phone, v_email,
+    v_amount, v_method, v_date, v_receipt_path, v_note, 'pending'
+  );
+
+  return jsonb_build_object('id', v_id, 'reference', v_ref);
+end;
+$$;
+
+grant execute on function public.submit_fee_payment(jsonb) to anon, authenticated;
+
+-- RPC: safe parent payment status check (requires matching reference AND phone)
+create or replace function public.lookup_fee_status(p_reference text, p_phone text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ref text := upper(trim(coalesce(p_reference, '')));
+  v_phone_digits text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+  v_row public.fee_payments%rowtype;
+begin
+  if v_ref = '' or length(v_phone_digits) < 7 then
+    raise exception 'Enter both your payment reference and phone number.';
+  end if;
+
+  select * into v_row
+  from public.fee_payments
+  where upper(reference) = v_ref
+    and right(regexp_replace(phone, '[^0-9]', '', 'g'), 10) = right(v_phone_digits, 10)
+  limit 1;
+
+  if not found then
+    raise exception 'No payment record matched that reference and phone number.';
+  end if;
+
+  return jsonb_build_object(
+    'reference', v_row.reference,
+    'fee_type', v_row.fee_type,
+    'fee_title', v_row.fee_title,
+    'student_name', v_row.student_name,
+    'class_level', v_row.class_level,
+    'session', v_row.session,
+    'term', v_row.term,
+    'amount_paid', v_row.amount_paid,
+    'payment_date', v_row.payment_date,
+    'status', v_row.status,
+    'admin_note', v_row.admin_note,
+    'verified_at', v_row.verified_at,
+    'created_at', v_row.created_at
+  );
+end;
+$$;
+
+grant execute on function public.lookup_fee_status(text, text) to anon, authenticated;
+

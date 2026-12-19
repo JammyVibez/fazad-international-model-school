@@ -1,11 +1,13 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Camera,
   Check,
   CheckCircle2,
   ClipboardList,
   Clock,
+  FileCheck2,
   FileText,
   GraduationCap,
   KeyRound,
@@ -14,6 +16,8 @@ import {
   Phone,
   Send,
   ShieldCheck,
+  Trash2,
+  Upload,
   Users,
 } from 'lucide-react';
 import { Accordion } from '../components/Accordion';
@@ -25,10 +29,88 @@ import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
-import { submitAdmissionWithPin, validateAdmissionPin } from '../lib/schoolApi';
+import {
+  submitAdmissionWithPin,
+  uploadAdmissionDocument,
+  validateAdmissionPin,
+} from '../lib/schoolApi';
 import { getErrorMessage, phoneToTel, todayISO, whatsappLink } from '../lib/utils';
 import { hasErrors, validateAdmission, type FieldErrors } from '../lib/validation';
 import type { AdmissionPayload } from '../types';
+
+type DocKind = 'passport' | 'birth_cert' | 'prev_report' | 'transfer_cert' | 'payment_proof';
+
+interface DocSlotState {
+  path: string;
+  fileName: string;
+  previewUrl: string | null;
+  uploading: boolean;
+  error: string | null;
+}
+
+const EMPTY_DOC_SLOT: DocSlotState = {
+  path: '',
+  fileName: '',
+  previewUrl: null,
+  uploading: false,
+  error: null,
+};
+
+type DocsState = Record<DocKind, DocSlotState>;
+
+function createEmptyDocs(): DocsState {
+  return {
+    passport: { ...EMPTY_DOC_SLOT },
+    birth_cert: { ...EMPTY_DOC_SLOT },
+    prev_report: { ...EMPTY_DOC_SLOT },
+    transfer_cert: { ...EMPTY_DOC_SLOT },
+    payment_proof: { ...EMPTY_DOC_SLOT },
+  };
+}
+
+const DOC_CONFIG: Array<{
+  kind: DocKind;
+  label: string;
+  hint: string;
+  accept: string;
+  required: boolean;
+}> = [
+  {
+    kind: 'passport',
+    label: 'Passport Photograph',
+    hint: 'Clear recent face photo (JPG, PNG or WebP, max 5 MB).',
+    accept: 'image/jpeg,image/png,image/webp',
+    required: true,
+  },
+  {
+    kind: 'birth_cert',
+    label: 'Birth Certificate / Age Declaration',
+    hint: 'Image or PDF, max 5 MB (optional).',
+    accept: 'image/jpeg,image/png,image/webp,application/pdf',
+    required: false,
+  },
+  {
+    kind: 'prev_report',
+    label: 'Previous School Report Card',
+    hint: 'Image or PDF, max 5 MB (optional).',
+    accept: 'image/jpeg,image/png,image/webp,application/pdf',
+    required: false,
+  },
+  {
+    kind: 'transfer_cert',
+    label: 'Transfer Certificate',
+    hint: 'Image or PDF, max 5 MB (optional).',
+    accept: 'image/jpeg,image/png,image/webp,application/pdf',
+    required: false,
+  },
+  {
+    kind: 'payment_proof',
+    label: 'Payment Evidence / Receipt',
+    hint: 'Image or PDF, max 5 MB (optional).',
+    accept: 'image/jpeg,image/png,image/webp,application/pdf',
+    required: false,
+  },
+];
 
 const EMPTY_FORM: AdmissionPayload = {
   student_name: '',
@@ -56,7 +138,83 @@ export function AdmissionsPage() {
   const [unlockedPin, setUnlockedPin] = useState('');
   const [pinChecking, setPinChecking] = useState(false);
   const [pinError, setPinError] = useState<string | null>(null);
+  const [docs, setDocs] = useState<DocsState>(createEmptyDocs);
   const formRef = useRef<HTMLFormElement>(null);
+  const docsRef = useRef<HTMLDivElement>(null);
+  const docsLatestRef = useRef<DocsState>(docs);
+  docsLatestRef.current = docs;
+
+  useEffect(() => {
+    return () => {
+      for (const slot of Object.values(docsLatestRef.current)) {
+        if (slot.previewUrl) URL.revokeObjectURL(slot.previewUrl);
+      }
+    };
+  }, []);
+
+  const resetDocs = () => {
+    for (const slot of Object.values(docsLatestRef.current)) {
+      if (slot.previewUrl) URL.revokeObjectURL(slot.previewUrl);
+    }
+    setDocs(createEmptyDocs());
+  };
+
+  const handleDocSelect = async (kind: DocKind, event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+    setDocs((current) => {
+      if (current[kind].previewUrl) URL.revokeObjectURL(current[kind].previewUrl);
+      return {
+        ...current,
+        [kind]: {
+          path: '',
+          fileName: file.name,
+          previewUrl,
+          uploading: true,
+          error: null,
+        },
+      };
+    });
+    setServerError(null);
+
+    try {
+      const path = await uploadAdmissionDocument(file, kind);
+      setDocs((current) => ({
+        ...current,
+        [kind]: {
+          ...current[kind],
+          path,
+          uploading: false,
+          error: null,
+        },
+      }));
+    } catch (err) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setDocs((current) => ({
+        ...current,
+        [kind]: {
+          path: '',
+          fileName: '',
+          previewUrl: null,
+          uploading: false,
+          error: getErrorMessage(err),
+        },
+      }));
+    }
+  };
+
+  const handleRemoveDoc = (kind: DocKind) => {
+    setDocs((current) => {
+      if (current[kind].previewUrl) URL.revokeObjectURL(current[kind].previewUrl);
+      return {
+        ...current,
+        [kind]: { ...EMPTY_DOC_SLOT },
+      };
+    });
+  };
 
   const setField = <K extends keyof AdmissionPayload>(field: K, value: AdmissionPayload[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -88,6 +246,8 @@ export function AdmissionsPage() {
     }
   };
 
+  const anyUploading = Object.values(docs).some((slot) => slot.uploading);
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!unlockedPin) {
@@ -106,6 +266,22 @@ export function AdmissionsPage() {
       }, 0);
       return;
     }
+    if (anyUploading) {
+      setServerError('Please wait for your document uploads to finish before submitting.');
+      return;
+    }
+    if (!docs.passport.path) {
+      setDocs((current) => ({
+        ...current,
+        passport: {
+          ...current.passport,
+          error: 'Passport photograph is required before you can submit.',
+        },
+      }));
+      setServerError('Please upload the student’s passport photograph to continue.');
+      docsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setSubmitting(true);
     setServerError(null);
     try {
@@ -118,6 +294,11 @@ export function AdmissionsPage() {
         phone: values.phone.trim(),
         email: values.email.trim().toLowerCase(),
         additional_info: values.additional_info.trim(),
+        passport_path: docs.passport.path,
+        birth_cert_path: docs.birth_cert.path || undefined,
+        prev_report_path: docs.prev_report.path || undefined,
+        transfer_cert_path: docs.transfer_cert.path || undefined,
+        payment_proof_path: docs.payment_proof.path || undefined,
       };
       const result = await submitAdmissionWithPin(payload, unlockedPin);
       setSuccess({
@@ -128,6 +309,7 @@ export function AdmissionsPage() {
       });
       setValues(EMPTY_FORM);
       setErrors({});
+      resetDocs();
       setPin('');
       setUnlockedPin('');
     } catch (error) {
@@ -417,7 +599,13 @@ export function AdmissionsPage() {
                   <button
                     type="button"
                     className="text-link"
-                    onClick={() => { setUnlockedPin(''); setPin(''); setPinError(null); setServerError(null); }}
+                    onClick={() => {
+                      setUnlockedPin('');
+                      setPin('');
+                      resetDocs();
+                      setPinError(null);
+                      setServerError(null);
+                    }}
                   >
                     Use a different PIN
                   </button>
@@ -612,6 +800,101 @@ export function AdmissionsPage() {
                     )}
                   </div>
 
+                  <div className="field field--full">
+                    <div ref={docsRef} className="doc-upload-section">
+                      <div className="doc-upload-section__head">
+                        <h4>Student Documents</h4>
+                        <p>
+                          Only the <strong>Passport Photograph</strong> is compulsory. All other documents are optional
+                          and can also be brought to the school office later.
+                        </p>
+                      </div>
+                      <div className="doc-upload-grid">
+                        {DOC_CONFIG.map((item) => {
+                          const slot = docs[item.kind];
+                          const inputId = `doc-upload-${item.kind}`;
+                          const filled = Boolean(slot.path);
+                          const hasErr = Boolean(slot.error);
+                          return (
+                            <div
+                              key={item.kind}
+                              className={`doc-upload-card ${item.required ? 'doc-upload-card--required' : ''} ${filled ? 'is-filled' : ''} ${hasErr ? 'is-error' : ''}`}
+                            >
+                              <div className="doc-upload-card__top">
+                                <div className="doc-upload-card__thumb" aria-hidden="true">
+                                  {slot.previewUrl ? (
+                                    <img src={slot.previewUrl} alt="" />
+                                  ) : filled ? (
+                                    <FileCheck2 size={24} />
+                                  ) : item.kind === 'passport' ? (
+                                    <Camera size={24} />
+                                  ) : (
+                                    <FileText size={22} />
+                                  )}
+                                </div>
+                                <div className="doc-upload-card__meta">
+                                  <strong>
+                                    {item.label}
+                                    {item.required ? (
+                                      <span className="doc-tag-required">Required</span>
+                                    ) : (
+                                      <span className="doc-tag-optional">Optional</span>
+                                    )}
+                                  </strong>
+                                  <span>
+                                    {slot.uploading
+                                      ? 'Uploading securely…'
+                                      : filled
+                                        ? `Uploaded: ${slot.fileName}`
+                                        : item.hint}
+                                  </span>
+                                </div>
+                              </div>
+                              {slot.error && <p className="field-error">{slot.error}</p>}
+                              <div className="doc-upload-card__actions">
+                                <input
+                                  id={inputId}
+                                  type="file"
+                                  accept={item.accept}
+                                  className="sr-only"
+                                  disabled={slot.uploading || submitting}
+                                  onChange={(event) => void handleDocSelect(item.kind, event)}
+                                />
+                                <label
+                                  htmlFor={inputId}
+                                  className={`btn btn--sm ${filled ? 'btn--outline-navy' : item.required ? 'btn--navy' : 'btn--outline-navy'}`}
+                                  style={{ cursor: slot.uploading || submitting ? 'not-allowed' : 'pointer' }}
+                                >
+                                  {slot.uploading ? (
+                                    <>
+                                      <Spinner /> Uploading…
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Upload size={14} aria-hidden="true" />
+                                      {filled ? 'Replace File' : item.kind === 'passport' ? 'Upload Passport' : 'Upload File'}
+                                    </>
+                                  )}
+                                </label>
+                                {filled && !slot.uploading && (
+                                  <button
+                                    type="button"
+                                    className="btn btn--sm btn--outline-navy"
+                                    onClick={() => handleRemoveDoc(item.kind)}
+                                    disabled={submitting}
+                                  >
+                                    <Trash2 size={14} aria-hidden="true" />
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="hp-field" aria-hidden="true">
                     <label htmlFor="company">Company</label>
                     <input
@@ -626,16 +909,21 @@ export function AdmissionsPage() {
                   </div>
                 </div>
 
-                <button type="submit" className="btn btn--gold btn--lg btn--block" disabled={submitting}>
+                <button type="submit" className="btn btn--gold btn--lg btn--block" disabled={submitting || anyUploading}>
                   {submitting ? (
                     <>
                       <Spinner />
-                      Submitting Enquiry…
+                      Submitting Application…
+                    </>
+                  ) : anyUploading ? (
+                    <>
+                      <Spinner />
+                      Waiting for Uploads…
                     </>
                   ) : (
                     <>
                       <Send size={18} aria-hidden="true" />
-                      Submit Application
+                      Submit Online Registration
                     </>
                   )}
                 </button>

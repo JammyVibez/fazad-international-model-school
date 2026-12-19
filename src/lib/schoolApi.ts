@@ -4,6 +4,12 @@ import type {
   AttendanceInput,
   AttendanceRecord,
   DirectMessage,
+  FeeItem,
+  FeePayment,
+  FeePaymentPayload,
+  FeePaymentStatus,
+  FeeSettings,
+  FeeStatusLookup,
   IssuedPin,
   LearningResource,
   Notice,
@@ -16,7 +22,11 @@ import type {
   StoreOrder,
   StoreOrderItem,
   StoreOrderStatus,
+  StudentRecord,
+  StudentStatus,
   StudentSummary,
+  TeacherRecord,
+  TeacherStatus,
 } from '../types';
 import { mapRole } from './roles';
 import { supabase } from './supabase';
@@ -386,17 +396,38 @@ export async function updateStoreOrderStatus(id: string, status: StoreOrderStatu
 // ---------------------------------------------------------------------------
 
 export async function fetchStudents(): Promise<StudentSummary[]> {
-  const results = await fetchResults();
   const seen = new Map<string, StudentSummary>();
-  for (const row of results) {
-    const key = row.admission_number.toUpperCase().replace(/\s+/g, '');
-    if (!seen.has(key)) {
+  // Primary source: enrolled students table
+  try {
+    const enrolled = await fetchStudentRecords();
+    for (const s of enrolled) {
+      if (s.status === 'withdrawn') continue;
+      const key = s.admission_number.toUpperCase().replace(/\s+/g, '');
       seen.set(key, {
-        admission_number: row.admission_number,
-        student_name: row.student_name,
-        class_level: row.class_level,
+        admission_number: s.admission_number,
+        student_name: s.full_name,
+        class_level: s.class_level,
+        passport_path: s.passport_path || undefined,
       });
     }
+  } catch {
+    // Fall back to results-derived students if table lookup fails.
+  }
+  // Merge any legacy students present only in results
+  try {
+    const results = await fetchResults();
+    for (const row of results) {
+      const key = row.admission_number.toUpperCase().replace(/\s+/g, '');
+      if (!seen.has(key)) {
+        seen.set(key, {
+          admission_number: row.admission_number,
+          student_name: row.student_name,
+          class_level: row.class_level,
+        });
+      }
+    }
+  } catch {
+    // Ignore if caller cannot list all results (e.g., student role).
   }
   return [...seen.values()].sort((a, b) =>
     a.class_level.localeCompare(b.class_level) || a.student_name.localeCompare(b.student_name),
@@ -509,3 +540,319 @@ export async function submitAdmissionWithPin(payload: AdmissionPayload, pin: str
   if (!result?.id) throw new Error('Could not submit your admission enquiry.');
   return { id: String(result.id) };
 }
+
+// ---------------------------------------------------------------------------
+// Admission documents (private bucket: admission-documents)
+// ---------------------------------------------------------------------------
+
+const ALLOWED_DOC_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const ALLOWED_PASSPORT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_DOC_BYTES = 5 * 1024 * 1024;
+
+export async function uploadAdmissionDocument(
+  file: File,
+  kind: 'passport' | 'birth_cert' | 'prev_report' | 'transfer_cert' | 'payment_proof',
+): Promise<string> {
+  const allowed = kind === 'passport' ? ALLOWED_PASSPORT_TYPES : ALLOWED_DOC_TYPES;
+  if (!allowed.includes(file.type)) {
+    throw new Error(
+      kind === 'passport'
+        ? 'Passport photo must be a JPG, PNG or WebP image.'
+        : 'Upload a JPG, PNG, WebP image or PDF document.',
+    );
+  }
+  if (file.size > MAX_DOC_BYTES) {
+    throw new Error('File must be smaller than 5 MB.');
+  }
+  const db = requireDb();
+  const rawExt = file.name.split('.').pop()?.toLowerCase() || (file.type === 'application/pdf' ? 'pdf' : 'jpg');
+  const safeExt = rawExt.replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const path = `applications/${kind}-${id}.${safeExt}`;
+  const { error } = await db.storage.from('admission-documents').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type,
+  });
+  if (error) throw new Error(`Could not upload ${kind.replace('_', ' ')}: ${error.message}`);
+  return path;
+}
+
+export async function getAdmissionDocumentUrl(path: string, expiresInSeconds = 3600): Promise<string | null> {
+  if (!path) return null;
+  const db = requireDb();
+  const { data, error } = await db.storage.from('admission-documents').createSignedUrl(path, expiresInSeconds);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
+export async function approveAdmission(
+  admissionId: string,
+  classLevel?: string,
+): Promise<{ admission_number: string; student: StudentRecord; already_approved: boolean }> {
+  const db = requireDb();
+  const { data, error } = await db.rpc('admin_approve_admission', {
+    p_admission_id: admissionId,
+    p_class_level: classLevel?.trim() || null,
+  });
+  if (error) throw new Error(error.message || 'Could not approve admission.');
+  return data as { admission_number: string; student: StudentRecord; already_approved: boolean };
+}
+
+// ---------------------------------------------------------------------------
+// Students & Teachers directories
+// ---------------------------------------------------------------------------
+
+export async function fetchStudentRecords(): Promise<StudentRecord[]> {
+  const { data, error } = await requireDb()
+    .from('students')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load students: ${error.message}`);
+  return (data ?? []) as StudentRecord[];
+}
+
+export async function createStudentRecord(params: {
+  full_name: string;
+  class_level: string;
+  gender?: string;
+  date_of_birth?: string | null;
+  parent_name?: string;
+  phone?: string;
+  email?: string;
+  admission_number?: string;
+}): Promise<StudentRecord> {
+  const { data, error } = await requireDb().rpc('admin_create_student', {
+    p_full_name: params.full_name.trim(),
+    p_class_level: params.class_level.trim(),
+    p_gender: params.gender ?? '',
+    p_date_of_birth: params.date_of_birth || null,
+    p_parent_name: params.parent_name?.trim() ?? '',
+    p_phone: params.phone?.trim() ?? '',
+    p_email: params.email?.trim().toLowerCase() ?? '',
+    p_admission_number: params.admission_number?.trim().toUpperCase() ?? '',
+  });
+  if (error) throw new Error(error.message || 'Could not add student.');
+  return data as StudentRecord;
+}
+
+export async function updateStudentRecord(
+  id: string,
+  patch: Partial<{
+    full_name: string;
+    class_level: string;
+    gender: string;
+    date_of_birth: string | null;
+    parent_name: string;
+    phone: string;
+    email: string;
+    status: StudentStatus;
+    profile_id: string | null;
+  }>,
+): Promise<StudentRecord> {
+  const { data, error } = await requireDb()
+    .from('students')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(`Could not update student: ${error.message}`);
+  return data as StudentRecord;
+}
+
+export async function deleteStudentRecord(id: string): Promise<void> {
+  const { error } = await requireDb().from('students').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete student: ${error.message}`);
+}
+
+export async function fetchTeachers(): Promise<TeacherRecord[]> {
+  const { data, error } = await requireDb()
+    .from('teachers')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load teachers: ${error.message}`);
+  return (data ?? []) as TeacherRecord[];
+}
+
+export async function createTeacherRecord(params: {
+  full_name: string;
+  email?: string;
+  phone?: string;
+  subject?: string;
+  class_level?: string;
+  qualification?: string;
+  staff_id?: string;
+}): Promise<TeacherRecord> {
+  const { data, error } = await requireDb().rpc('admin_create_teacher', {
+    p_full_name: params.full_name.trim(),
+    p_email: params.email?.trim().toLowerCase() ?? '',
+    p_phone: params.phone?.trim() ?? '',
+    p_subject: params.subject?.trim() ?? '',
+    p_class_level: params.class_level?.trim() ?? '',
+    p_qualification: params.qualification?.trim() ?? '',
+    p_staff_id: params.staff_id?.trim().toUpperCase() ?? '',
+  });
+  if (error) throw new Error(error.message || 'Could not add teacher.');
+  return data as TeacherRecord;
+}
+
+export async function updateTeacherRecord(
+  id: string,
+  patch: Partial<{
+    full_name: string;
+    email: string;
+    phone: string;
+    subject: string;
+    class_level: string;
+    qualification: string;
+    status: TeacherStatus;
+    profile_id: string | null;
+  }>,
+): Promise<TeacherRecord> {
+  const { data, error } = await requireDb()
+    .from('teachers')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(`Could not update teacher: ${error.message}`);
+  return data as TeacherRecord;
+}
+
+export async function deleteTeacherRecord(id: string): Promise<void> {
+  const { error } = await requireDb().from('teachers').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete teacher: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Fees & payment receipts (private bucket: payment-receipts)
+// ---------------------------------------------------------------------------
+
+export async function fetchFeeItems(includeInactive = false): Promise<FeeItem[]> {
+  const db = requireDb();
+  let query = db.from('fee_items').select('*').order('sort_order', { ascending: true }).order('title', { ascending: true });
+  if (!includeInactive) query = query.eq('is_active', true);
+  const { data, error } = await query;
+  if (error) throw new Error(`Could not load fee schedule: ${error.message}`);
+  return (data ?? []).map((row) => ({ ...row, amount: Number(row.amount ?? 0) })) as FeeItem[];
+}
+
+export async function saveFeeItem(
+  input: Omit<FeeItem, 'id' | 'created_at' | 'updated_at'> & { id?: string },
+): Promise<FeeItem> {
+  const db = requireDb();
+  if (input.id) {
+    const { id, ...fields } = input;
+    const { data, error } = await db.from('fee_items').update(fields).eq('id', id).select().single();
+    if (error) throw new Error(`Could not update fee item: ${error.message}`);
+    return { ...data, amount: Number(data.amount ?? 0) } as FeeItem;
+  }
+  const { data, error } = await db.from('fee_items').insert(input).select().single();
+  if (error) throw new Error(`Could not create fee item: ${error.message}`);
+  return { ...data, amount: Number(data.amount ?? 0) } as FeeItem;
+}
+
+export async function deleteFeeItem(id: string): Promise<void> {
+  const { error } = await requireDb().from('fee_items').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete fee item: ${error.message}`);
+}
+
+export async function fetchFeeSettings(): Promise<FeeSettings> {
+  const { data, error } = await requireDb().from('fee_settings').select('*').eq('id', 'main').maybeSingle();
+  if (error) throw new Error(`Could not load payment instructions: ${error.message}`);
+  if (!data) {
+    return { id: 'main', bank_name: '', account_name: '', account_number: '', payment_instructions: '' };
+  }
+  return data as FeeSettings;
+}
+
+export async function saveFeeSettings(settings: Omit<FeeSettings, 'id' | 'updated_at'>): Promise<FeeSettings> {
+  const { data, error } = await requireDb()
+    .from('fee_settings')
+    .upsert({ id: 'main', ...settings }, { onConflict: 'id' })
+    .select()
+    .single();
+  if (error) throw new Error(`Could not save payment settings: ${error.message}`);
+  return data as FeeSettings;
+}
+
+export async function uploadFeeReceipt(file: File): Promise<string> {
+  if (!ALLOWED_DOC_TYPES.includes(file.type)) {
+    throw new Error('Please upload a JPG, PNG, WebP image or PDF receipt.');
+  }
+  if (file.size > MAX_DOC_BYTES) {
+    throw new Error('Receipt file must be smaller than 5 MB.');
+  }
+  const db = requireDb();
+  const rawExt = file.name.split('.').pop()?.toLowerCase() || (file.type === 'application/pdf' ? 'pdf' : 'jpg');
+  const safeExt = rawExt.replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const path = `receipts/fee-${id}.${safeExt}`;
+  const { error } = await db.storage.from('payment-receipts').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type,
+  });
+  if (error) throw new Error(`Could not upload receipt: ${error.message}`);
+  return path;
+}
+
+export async function getFeeReceiptUrl(path: string, expiresInSeconds = 3600): Promise<string | null> {
+  if (!path) return null;
+  const { data, error } = await requireDb().storage.from('payment-receipts').createSignedUrl(path, expiresInSeconds);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}
+
+export async function submitFeePayment(payload: FeePaymentPayload): Promise<{ id: string; reference: string }> {
+  const { data, error } = await requireDb().rpc('submit_fee_payment', { p_payload: payload });
+  if (error) throw new Error(error.message || 'Could not submit your fee payment receipt.');
+  const res = data as { id?: string; reference?: string } | null;
+  if (!res?.id || !res?.reference) throw new Error('Could not submit your fee payment receipt.');
+  return { id: String(res.id), reference: String(res.reference) };
+}
+
+export async function lookupFeeStatus(reference: string, phone: string): Promise<FeeStatusLookup> {
+  const { data, error } = await requireDb().rpc('lookup_fee_status', {
+    p_reference: reference.trim().toUpperCase(),
+    p_phone: phone.trim(),
+  });
+  if (error) throw new Error(error.message || 'Could not find a matching payment.');
+  const row = data as FeeStatusLookup;
+  return { ...row, amount_paid: Number(row.amount_paid ?? 0) };
+}
+
+export async function fetchFeePayments(): Promise<FeePayment[]> {
+  const { data, error } = await requireDb()
+    .from('fee_payments')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load fee payments: ${error.message}`);
+  return (data ?? []).map((row) => ({ ...row, amount_paid: Number(row.amount_paid ?? 0) })) as FeePayment[];
+}
+
+export async function updateFeePaymentStatus(
+  id: string,
+  status: FeePaymentStatus,
+  adminNote: string,
+): Promise<FeePayment> {
+  const patch: Record<string, unknown> = {
+    status,
+    admin_note: adminNote.trim(),
+    verified_at: status === 'verified' ? new Date().toISOString() : null,
+  };
+  const { data, error } = await requireDb()
+    .from('fee_payments')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(`Could not update payment status: ${error.message}`);
+  return { ...data, amount_paid: Number(data.amount_paid ?? 0) } as FeePayment;
+}
+
+export async function deleteFeePayment(id: string): Promise<void> {
+  const { error } = await requireDb().from('fee_payments').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete payment record: ${error.message}`);
+}
+

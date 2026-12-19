@@ -2,24 +2,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
+  CheckCircle2,
   Eye,
   ExternalLink,
+  FileText,
   GraduationCap,
   Mail,
   Phone,
   Save,
   Search,
   Trash2,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { Alert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { useSiteData } from '../context/DataContext';
 import { deleteAdmission, fetchAdmissions, updateAdmissionStatus } from '../lib/api';
-import { formatDate, formatDateTime, getErrorMessage, phoneToTel } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
+import { approveAdmission, getAdmissionDocumentUrl } from '../lib/schoolApi';
+import { useRealtimeTables } from '../lib/useRealtime';
+import { formatDate, formatDateTime, getErrorMessage, initials, phoneToTel } from '../lib/utils';
 
 import {
   ADMISSION_STATUSES,
+  SCHOOL_CLASSES,
   type Admission,
   type AdmissionStatus,
 } from '../types';
@@ -31,6 +37,18 @@ import {
   ConfirmDialog,
 } from './AdminUi';
 
+const DOC_FIELDS: Array<{ key: 'passport_path' | 'birth_cert_path' | 'prev_report_path' | 'transfer_cert_path' | 'payment_proof_path'; label: string; required?: boolean }> = [
+  { key: 'passport_path', label: 'Passport Photograph', required: true },
+  { key: 'birth_cert_path', label: 'Birth Certificate' },
+  { key: 'prev_report_path', label: 'Previous Report Card' },
+  { key: 'transfer_cert_path', label: 'Transfer Certificate' },
+  { key: 'payment_proof_path', label: 'Payment Evidence' },
+];
+
+function countUploadedDocs(row: Admission): number {
+  return DOC_FIELDS.filter((doc) => Boolean(row[doc.key])).length;
+}
+
 export function AdminAdmissionsPage() {
   const { content, updateContent } = useSiteData();
   const [rows, setRows] = useState<Admission[]>([]);
@@ -41,9 +59,15 @@ export function AdminAdmissionsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | AdmissionStatus>('all');
   const [selected, setSelected] = useState<Admission | null>(null);
   const [statusDraft, setStatusDraft] = useState<AdmissionStatus>('new');
+  const [approveClass, setApproveClass] = useState('');
+  const [approving, setApproving] = useState(false);
+  const [approvedInfo, setApprovedInfo] = useState<{ admissionNumber: string; studentName: string; classLevel: string } | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Admission | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [passportUrls, setPassportUrls] = useState<Record<string, string>>({});
+  const [modalDocUrls, setModalDocUrls] = useState<Record<string, string>>({});
+  const [modalDocsLoading, setModalDocsLoading] = useState(false);
 
   const [infoDraft, setInfoDraft] = useState({
     statusText: content.admissions.statusText,
@@ -55,7 +79,7 @@ export function AdminAdmissionsPage() {
   const infoEditedRef = useRef(false);
 
   const load = useCallback(async (silent = false) => {
-        if (!silent) setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       setRows(await fetchAdmissions());
@@ -70,9 +94,40 @@ export function AdminAdmissionsPage() {
     void load();
   }, [load]);
 
-  useRealtimeTables(['admissions'], () => {
+  useRealtimeTables(['admissions', 'students'], () => {
     void load(true);
   });
+
+  const classOptions = useMemo(() => {
+    const merged = new Set<string>([...SCHOOL_CLASSES, ...content.admissions.classes]);
+    if (selected?.class_applying) merged.add(selected.class_applying);
+    return [...merged];
+  }, [content.admissions.classes, selected?.class_applying]);
+
+  useEffect(() => {
+    let active = true;
+    const missing = rows.filter((row) => row.passport_path && !passportUrls[row.passport_path]);
+    if (missing.length === 0) return;
+    void Promise.all(
+      missing.map(async (row) => {
+        const path = row.passport_path!;
+        const url = await getAdmissionDocumentUrl(path, 3600);
+        return url ? ([path, url] as const) : null;
+      }),
+    ).then((entries) => {
+      if (!active) return;
+      const updates: Record<string, string> = {};
+      for (const entry of entries) {
+        if (entry) updates[entry[0]] = entry[1];
+      }
+      if (Object.keys(updates).length > 0) {
+        setPassportUrls((current) => ({ ...current, ...updates }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [rows, passportUrls]);
 
   useEffect(() => {
     if (!infoEditedRef.current) {
@@ -94,14 +149,49 @@ export function AdminAdmissionsPage() {
     if (!selected) return;
     document.body.classList.add('no-scroll');
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !updatingStatus) setSelected(null);
+      if (event.key === 'Escape' && !updatingStatus && !approving) setSelected(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.classList.remove('no-scroll');
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selected, updatingStatus]);
+  }, [selected, updatingStatus, approving]);
+
+  useEffect(() => {
+    if (!selected) {
+      setModalDocUrls({});
+      setModalDocsLoading(false);
+      return;
+    }
+    let active = true;
+    const docsToLoad = DOC_FIELDS.map((doc) => ({ key: doc.key, path: selected[doc.key] || '' })).filter((d) =>
+      Boolean(d.path),
+    );
+    if (docsToLoad.length === 0) {
+      setModalDocUrls({});
+      setModalDocsLoading(false);
+      return;
+    }
+    setModalDocsLoading(true);
+    void Promise.all(
+      docsToLoad.map(async ({ key, path }) => {
+        const url = await getAdmissionDocumentUrl(path, 3600);
+        return url ? ([key, url] as const) : null;
+      }),
+    ).then((entries) => {
+      if (!active) return;
+      const next: Record<string, string> = {};
+      for (const entry of entries) {
+        if (entry) next[entry[0]] = entry[1];
+      }
+      setModalDocUrls(next);
+      setModalDocsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [selected]);
 
   const counts = useMemo(
     () => ({
@@ -131,6 +221,49 @@ export function AdminAdmissionsPage() {
   const openDetails = (row: Admission) => {
     setSelected(row);
     setStatusDraft(row.status);
+    setApproveClass(row.class_applying);
+    setApprovedInfo(
+      row.admission_number
+        ? {
+            admissionNumber: row.admission_number,
+            studentName: row.student_name,
+            classLevel: row.class_applying,
+          }
+        : null,
+    );
+  };
+
+  const handleApproveAndEnroll = async () => {
+    if (!selected) return;
+    setApproving(true);
+    setError(null);
+    try {
+      const result = await approveAdmission(selected.id, approveClass || selected.class_applying);
+      const assignedClass = result.student?.class_level || approveClass || selected.class_applying;
+      const updated: Admission = {
+        ...selected,
+        status: 'enrolled',
+        admission_number: result.admission_number,
+        approved_at: new Date().toISOString(),
+      };
+      setRows((current) => current.map((row) => (row.id === selected.id ? updated : row)));
+      setSelected(updated);
+      setStatusDraft('enrolled');
+      setApprovedInfo({
+        admissionNumber: result.admission_number,
+        studentName: selected.student_name,
+        classLevel: assignedClass,
+      });
+      setSuccess(
+        result.already_approved
+          ? `${selected.student_name} is already enrolled with admission number ${result.admission_number}.`
+          : `${selected.student_name} approved and enrolled! Admission No: ${result.admission_number}.`,
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setApproving(false);
+    }
   };
 
   const handleStatusUpdate = async () => {
@@ -337,7 +470,7 @@ export function AdminAdmissionsPage() {
                   <th>Student</th>
                   <th>Class</th>
                   <th>Parent / Guardian</th>
-                  <th>Contact</th>
+                  <th>Documents</th>
                   <th>Received</th>
                   <th>Status</th>
                   <th>
@@ -346,29 +479,44 @@ export function AdminAdmissionsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <strong>{row.student_name}</strong>
-                      <span>
-                        {row.gender} · DOB {formatDate(row.date_of_birth)}
-                      </span>
-                    </td>
-                    <td>{row.class_applying}</td>
-                    <td>
-                      <strong>{row.parent_name}</strong>
-                      <span>Ref: {row.id}</span>
-                    </td>
-                    <td>
-                      <a href={`tel:${phoneToTel(row.phone)}`}>{row.phone}</a>
-                      <span>
-                        <a href={`mailto:${row.email}`}>{row.email}</a>
-                      </span>
-                    </td>
-                    <td>{formatDate(row.created_at)}</td>
-                    <td>
-                      <span className={`status-badge status-badge--${row.status}`}>{row.status}</span>
-                    </td>
+                {filtered.map((row) => {
+                  const thumb = row.passport_path ? passportUrls[row.passport_path] : undefined;
+                  const docsCount = countUploadedDocs(row);
+                  return (
+                    <tr key={row.id}>
+                      <td>
+                        <div className="admin-person-cell">
+                          {thumb ? (
+                            <img src={thumb} alt={row.student_name} className="passport-avatar" />
+                          ) : (
+                            <span className="admin-avatar" aria-hidden="true">
+                              {initials(row.student_name)}
+                            </span>
+                          )}
+                          <div>
+                            <strong>{row.student_name}</strong>
+                            <span>
+                              {row.gender} · DOB {formatDate(row.date_of_birth)}
+                              {row.admission_number ? ` · ${row.admission_number}` : ''}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{row.class_applying}</td>
+                      <td>
+                        <strong>{row.parent_name}</strong>
+                        <span>
+                          <a href={`tel:${phoneToTel(row.phone)}`}>{row.phone}</a>
+                        </span>
+                      </td>
+                      <td>
+                        <strong>{docsCount} / 5 files</strong>
+                        <span>{row.passport_path ? 'Passport uploaded' : 'No passport'}</span>
+                      </td>
+                      <td>{formatDate(row.created_at)}</td>
+                      <td>
+                        <span className={`status-badge status-badge--${row.status}`}>{row.status}</span>
+                      </td>
                     <td>
                       <div className="admin-row-actions">
                         <button
@@ -391,8 +539,9 @@ export function AdminAdmissionsPage() {
                         </button>
                       </div>
                     </td>
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -425,30 +574,49 @@ export function AdminAdmissionsPage() {
                 </button>
               </div>
               <div className="admin-modal__body">
-                <div className="enquiry-detail-grid">
-                  <div>
-                    <span>Class Applying For</span>
-                    <strong>{selected.class_applying}</strong>
-                  </div>
-                  <div>
-                    <span>Date of Birth</span>
-                    <strong>{formatDate(selected.date_of_birth)}</strong>
-                  </div>
-                  <div>
-                    <span>Gender</span>
-                    <strong>{selected.gender}</strong>
-                  </div>
-                  <div>
-                    <span>Submitted</span>
-                    <strong>{formatDateTime(selected.created_at)}</strong>
-                  </div>
-                  <div>
-                    <span>Parent / Guardian</span>
-                    <strong>{selected.parent_name}</strong>
-                  </div>
-                  <div>
-                    <span>Current Status</span>
-                    <span className={`status-badge status-badge--${selected.status}`}>{selected.status}</span>
+                <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 18, flexWrap: 'wrap' }}>
+                  {modalDocUrls.passport_path ? (
+                    <img
+                      src={modalDocUrls.passport_path}
+                      alt={`${selected.student_name} passport`}
+                      className="passport-preview-lg"
+                    />
+                  ) : (
+                    <div
+                      className="passport-preview-lg"
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--navy-700)', fontSize: '1.4rem' }}
+                      aria-hidden="true"
+                    >
+                      {initials(selected.student_name)}
+                    </div>
+                  )}
+                  <div style={{ flex: 1, minWidth: 200 }}>
+                    <div className="enquiry-detail-grid" style={{ marginBottom: 0 }}>
+                      <div>
+                        <span>Class Applying For</span>
+                        <strong>{selected.class_applying}</strong>
+                      </div>
+                      <div>
+                        <span>Date of Birth</span>
+                        <strong>{formatDate(selected.date_of_birth)}</strong>
+                      </div>
+                      <div>
+                        <span>Gender</span>
+                        <strong>{selected.gender}</strong>
+                      </div>
+                      <div>
+                        <span>Submitted</span>
+                        <strong>{formatDateTime(selected.created_at)}</strong>
+                      </div>
+                      <div>
+                        <span>Parent / Guardian</span>
+                        <strong>{selected.parent_name}</strong>
+                      </div>
+                      <div>
+                        <span>Current Status</span>
+                        <span className={`status-badge status-badge--${selected.status}`}>{selected.status}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -463,9 +631,105 @@ export function AdminAdmissionsPage() {
                   </a>
                 </div>
 
+                <div className="enquiry-notes" style={{ marginTop: 16 }}>
+                  <span>Uploaded Documents ({countUploadedDocs(selected)} / 5)</span>
+                  {modalDocsLoading ? (
+                    <p style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                      <Spinner /> Preparing secure document links…
+                    </p>
+                  ) : (
+                    <div className="doc-preview-list">
+                      {DOC_FIELDS.map((doc) => {
+                        const path = selected[doc.key];
+                        const url = modalDocUrls[doc.key];
+                        return (
+                          <div key={doc.key} className="doc-preview-item">
+                            <div className="doc-preview-item__info">
+                              <FileText size={17} aria-hidden="true" style={{ color: path ? 'var(--sky-500)' : 'var(--muted)' }} />
+                              <div>
+                                <strong>{doc.label}</strong>
+                                <span>{path ? 'Uploaded securely' : doc.required ? 'Not provided' : 'Optional — not uploaded'}</span>
+                              </div>
+                            </div>
+                            {path && url ? (
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn btn--outline-navy btn--sm"
+                              >
+                                <ExternalLink size={13} aria-hidden="true" />
+                                View
+                              </a>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
                 <div className="enquiry-notes">
                   <span>Additional Information</span>
                   <p>{selected.additional_info || 'No additional information was provided.'}</p>
+                </div>
+
+                <div className="approval-box">
+                  {selected.admission_number || approvedInfo ? (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <CheckCircle2 size={22} style={{ color: 'var(--success)', flex: '0 0 auto' }} aria-hidden="true" />
+                        <div>
+                          <h3>Student Approved &amp; Enrolled</h3>
+                          <p>
+                            Admission Number: <strong>{selected.admission_number || approvedInfo?.admissionNumber}</strong>
+                            {' · '}Added automatically to the Students directory.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="admin-row-actions">
+                        <Link to="/admin/students" className="btn btn--navy btn--sm" onClick={() => setSelected(null)}>
+                          <GraduationCap size={15} aria-hidden="true" />
+                          Open Students List
+                        </Link>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <h3>Approve &amp; Enroll Student</h3>
+                        <p>
+                          Approving automatically assigns the next sequential <strong>FAZAD/YYYY/XXXX</strong> admission
+                          number and adds this student to the Students page.
+                        </p>
+                      </div>
+                      <div className="approval-box__row">
+                        <AdminField label="Assigned Class Level" htmlFor="approve-class-select">
+                          <select
+                            id="approve-class-select"
+                            value={approveClass}
+                            onChange={(event) => setApproveClass(event.target.value)}
+                            disabled={approving}
+                          >
+                            {classOptions.map((cls) => (
+                              <option key={cls} value={cls}>
+                                {cls}
+                              </option>
+                            ))}
+                          </select>
+                        </AdminField>
+                        <button
+                          type="button"
+                          className="btn btn--gold"
+                          onClick={() => void handleApproveAndEnroll()}
+                          disabled={approving}
+                        >
+                          {approving ? <Spinner /> : <UserCheck size={16} aria-hidden="true" />}
+                          {approving ? 'Approving…' : 'Approve & Enroll'}
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="enquiry-status-update">
@@ -484,7 +748,7 @@ export function AdminAdmissionsPage() {
                   </AdminField>
                   <button
                     type="button"
-                    className="btn btn--gold"
+                    className="btn btn--outline-navy"
                     onClick={() => void handleStatusUpdate()}
                     disabled={updatingStatus || statusDraft === selected.status}
                   >

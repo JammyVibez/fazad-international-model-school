@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   BarChart3,
   BellRing,
+  BookOpen,
   BookOpenCheck,
   CalendarCheck,
   ChevronRight,
@@ -19,8 +20,10 @@ import {
   Mail,
   Menu,
   Newspaper,
+  Receipt,
   ShoppingBag,
   UserCog,
+  Users,
   X,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
@@ -40,7 +43,10 @@ const NAV_ITEMS = [
   { to: '/admin/elearning', label: 'E-Learning', Icon: BookOpenCheck, end: false, adminOnly: false },
   { to: '/admin/attendance', label: 'Attendance', Icon: CalendarCheck, end: false, adminOnly: true },
   { to: '/admin/admissions', label: 'Admissions', Icon: GraduationCap, end: false, adminOnly: true },
+  { to: '/admin/students', label: 'Students', Icon: Users, end: false, adminOnly: true },
+  { to: '/admin/teachers', label: 'Teachers', Icon: BookOpen, end: false, adminOnly: true },
   { to: '/admin/results', label: 'Results', Icon: ClipboardCheck, end: false, adminOnly: true },
+  { to: '/admin/fees', label: 'Fees & Receipts', Icon: Receipt, end: false, adminOnly: true },
   { to: '/admin/id-cards', label: 'ID Cards', Icon: CreditCard, end: false, adminOnly: true },
   { to: '/admin/pins', label: 'PIN Codes', Icon: KeyRound, end: false, adminOnly: true },
   { to: '/admin/marketplace', label: 'School Store', Icon: ShoppingBag, end: false, adminOnly: true },
@@ -61,9 +67,12 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/id-cards': 'Student ID Cards',
   '/admin/inbox': 'Internal Mail',
   '/admin/results': 'Results',
+  '/admin/fees': 'Fees & Receipts',
   '/admin/pins': 'PIN Codes',
   '/admin/marketplace': 'School Store',
   '/admin/admissions': 'Admissions',
+  '/admin/students': 'Students Directory',
+  '/admin/teachers': 'Teachers Directory',
   '/admin/messages': 'Contact Messages',
   '/admin/team': 'Team & Roles',
 };

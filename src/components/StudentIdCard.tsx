@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CreditCard, Printer, X } from 'lucide-react';
 import { useSiteData } from '../context/DataContext';
+import { getAdmissionDocumentUrl } from '../lib/schoolApi';
 import { initials } from '../lib/utils';
 import { CURRENT_SESSION, type StudentSummary } from '../types';
 
@@ -16,8 +17,23 @@ function barcodeBars(value: string): number[] {
 
 export function StudentIdCard({ student, session = CURRENT_SESSION }: { student: StudentSummary; session?: string }) {
   const { content } = useSiteData();
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const logo = content.school.logoUrl || '/logo.png';
   const bars = barcodeBars(`${student.admission_number}-${session}`);
+
+  useEffect(() => {
+    let active = true;
+    if (!student.passport_path) {
+      setPhotoUrl(null);
+      return;
+    }
+    void getAdmissionDocumentUrl(student.passport_path, 3600).then((url) => {
+      if (active) setPhotoUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [student.passport_path]);
 
   return (
     <article className="id-card" aria-label={`Student ID card for ${student.student_name}`}>
@@ -33,9 +49,15 @@ export function StudentIdCard({ student, session = CURRENT_SESSION }: { student:
       </div>
 
       <div className="id-card__body">
-        <div className="id-card__photo" aria-hidden="true">
-          <span>{initials(student.student_name)}</span>
-          <small>Photo</small>
+        <div className="id-card__photo" aria-hidden={photoUrl ? undefined : true}>
+          {photoUrl ? (
+            <img src={photoUrl} alt={student.student_name} />
+          ) : (
+            <>
+              <span>{initials(student.student_name)}</span>
+              <small>Photo</small>
+            </>
+          )}
         </div>
         <div className="id-card__details">
           <span className="id-card__label">Student</span>

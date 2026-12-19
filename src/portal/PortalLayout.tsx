@@ -10,6 +10,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  Receipt,
   X,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
@@ -35,6 +36,7 @@ const STUDENT_NAV = [
   { to: '/portal/assignments', label: 'Assignments', Icon: BookOpenCheck, end: false },
   { to: '/portal/id-cards', label: 'My ID Card', Icon: CreditCard, end: false },
   { to: '/portal/messages', label: 'Messages', Icon: Mail, end: false },
+  { to: '/fees', label: 'Fees & Receipts', Icon: Receipt, end: false },
 ];
 
 const PAGE_TITLES: Record<string, string> = {

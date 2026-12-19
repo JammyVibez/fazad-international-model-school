@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, KeyRound, LogIn, MapPin, Menu, Phone, Store, X } from 'lucide-react';
+import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, KeyRound, LogIn, MapPin, Menu, Phone, Receipt, Store, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteData } from '../context/DataContext';
 import { homeForRole } from '../lib/roles';
@@ -19,6 +19,7 @@ const NAV_ITEMS = [
 ];
 
 const SERVICE_LINKS = [
+  { label: 'Fees & Receipts', to: '/fees', description: 'School, report card & software fees receipt upload', Icon: Receipt },
   { label: 'Results Checker', to: '/results', description: 'Check and print a termly report card', Icon: Award },
   { label: 'PIN Shop', to: '/pin-shop', description: 'Request admission or result PINs', Icon: KeyRound },
   { label: 'Noticeboard', to: '/noticeboard', description: 'Current notices for students and parents', Icon: BellRing },

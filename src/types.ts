@@ -260,6 +260,13 @@ export interface Admission {
   email: string;
   additional_info: string;
   pin_code?: string | null;
+  passport_path?: string;
+  birth_cert_path?: string;
+  prev_report_path?: string;
+  transfer_cert_path?: string;
+  payment_proof_path?: string;
+  admission_number?: string;
+  approved_at?: string | null;
   status: AdmissionStatus;
   created_at: string;
 }
@@ -273,6 +280,11 @@ export interface AdmissionPayload {
   phone: string;
   email: string;
   additional_info: string;
+  passport_path?: string;
+  birth_cert_path?: string;
+  prev_report_path?: string;
+  transfer_cert_path?: string;
+  payment_proof_path?: string;
 }
 
 export interface ContactMessage {
@@ -470,6 +482,50 @@ export interface StudentSummary {
   admission_number: string;
   student_name: string;
   class_level: string;
+  passport_path?: string;
+}
+
+export type StudentStatus = 'active' | 'graduated' | 'withdrawn' | 'suspended';
+export const STUDENT_STATUSES: StudentStatus[] = ['active', 'graduated', 'withdrawn', 'suspended'];
+
+export interface StudentRecord {
+  id: string;
+  admission_number: string;
+  full_name: string;
+  date_of_birth: string | null;
+  gender: string;
+  class_level: string;
+  parent_name: string;
+  phone: string;
+  email: string;
+  passport_path: string;
+  birth_cert_path: string;
+  prev_report_path: string;
+  transfer_cert_path: string;
+  payment_proof_path: string;
+  admission_id: string | null;
+  profile_id: string | null;
+  status: StudentStatus;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type TeacherStatus = 'active' | 'on_leave' | 'inactive';
+export const TEACHER_STATUSES: TeacherStatus[] = ['active', 'on_leave', 'inactive'];
+
+export interface TeacherRecord {
+  id: string;
+  staff_id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  class_level: string;
+  qualification: string;
+  profile_id: string | null;
+  status: TeacherStatus;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface DirectMessage {
@@ -488,3 +544,102 @@ export interface DirectMessage {
 export const TERMS = ['First Term', 'Second Term', 'Third Term'];
 export const SESSIONS = ['2026/2027', '2025/2026'];
 export const CURRENT_SESSION = SESSIONS[0];
+
+// ---------------------------------------------------------------------------
+// Fees & payment receipt uploads
+// ---------------------------------------------------------------------------
+
+export type FeeType = 'school_fee' | 'report_card_fee' | 'software_fee';
+export const FEE_TYPES: FeeType[] = ['school_fee', 'report_card_fee', 'software_fee'];
+export const FEE_TYPE_LABELS: Record<FeeType, string> = {
+  school_fee: 'School Fee',
+  report_card_fee: 'Report Card Fee',
+  software_fee: 'Software Fee',
+};
+
+export type FeePaymentStatus = 'pending' | 'verified' | 'rejected';
+export const FEE_PAYMENT_STATUSES: FeePaymentStatus[] = ['pending', 'verified', 'rejected'];
+
+export const PAYMENT_METHODS = ['Bank Transfer', 'POS / Card', 'Cash Deposit', 'Online Transfer'];
+
+export interface FeeItem {
+  id: string;
+  fee_type: FeeType;
+  title: string;
+  description: string;
+  amount: number;
+  class_level: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface FeeSettings {
+  id: string;
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  payment_instructions: string;
+  updated_at?: string;
+}
+
+export interface FeePayment {
+  id: string;
+  reference: string;
+  fee_type: FeeType;
+  fee_title: string;
+  student_name: string;
+  admission_number: string;
+  class_level: string;
+  session: string;
+  term: string;
+  payer_name: string;
+  phone: string;
+  email: string;
+  amount_paid: number;
+  payment_method: string;
+  payment_date: string;
+  receipt_path: string;
+  note: string;
+  status: FeePaymentStatus;
+  admin_note: string;
+  verified_at: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface FeePaymentPayload {
+  fee_type: FeeType;
+  fee_title: string;
+  student_name: string;
+  admission_number?: string;
+  class_level: string;
+  session: string;
+  term: string;
+  payer_name: string;
+  phone: string;
+  email?: string;
+  amount_paid: number;
+  payment_method: string;
+  payment_date: string;
+  receipt_path: string;
+  note?: string;
+}
+
+export interface FeeStatusLookup {
+  reference: string;
+  fee_type: FeeType;
+  fee_title: string;
+  student_name: string;
+  class_level: string;
+  session: string;
+  term: string;
+  amount_paid: number;
+  payment_date: string;
+  status: FeePaymentStatus;
+  admin_note: string;
+  verified_at: string | null;
+  created_at: string;
+}
+

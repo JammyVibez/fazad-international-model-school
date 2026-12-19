@@ -29,6 +29,7 @@ const PinShopPage = lazy(() => import('./pages/PinShopPage').then((module) => ({
 const MarketplacePage = lazy(() =>
   import('./pages/MarketplacePage').then((module) => ({ default: module.MarketplacePage })),
 );
+const FeesPage = lazy(() => import('./pages/FeesPage').then((module) => ({ default: module.FeesPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
 const AdminLoginPage = lazy(() =>
@@ -50,6 +51,12 @@ const AdminStatisticsPage = lazy(() =>
 const AdminAdmissionsPage = lazy(() =>
   import('./admin/AdminAdmissionsPage').then((module) => ({ default: module.AdminAdmissionsPage })),
 );
+const AdminStudentsPage = lazy(() =>
+  import('./admin/AdminStudentsPage').then((module) => ({ default: module.AdminStudentsPage })),
+);
+const AdminTeachersPage = lazy(() =>
+  import('./admin/AdminTeachersPage').then((module) => ({ default: module.AdminTeachersPage })),
+);
 const AdminMessagesPage = lazy(() =>
   import('./admin/AdminMessagesPage').then((module) => ({ default: module.AdminMessagesPage })),
 );
@@ -62,6 +69,9 @@ const AdminElearningPage = lazy(() =>
 );
 const AdminResultsPage = lazy(() =>
   import('./admin/AdminResultsPage').then((module) => ({ default: module.AdminResultsPage })),
+);
+const AdminFeesPage = lazy(() =>
+  import('./admin/AdminFeesPage').then((module) => ({ default: module.AdminFeesPage })),
 );
 const AdminPinsPage = lazy(() => import('./admin/AdminPinsPage').then((module) => ({ default: module.AdminPinsPage })));
 const AdminMarketplacePage = lazy(() =>
@@ -115,6 +125,7 @@ export default function App() {
                 <Route path="/noticeboard" element={<NoticeboardPage />} />
                 <Route path="/elearning" element={<ElearningPage />} />
                 <Route path="/results" element={<ResultsPage />} />
+                <Route path="/fees" element={<FeesPage />} />
                 <Route path="/pin-shop" element={<PinShopPage />} />
                 <Route path="/marketplace" element={<MarketplacePage />} />
                 <Route path="/contact" element={<ContactPage />} />
@@ -182,6 +193,14 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="fees"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminFeesPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
                   path="pins"
                   element={
                     <RequireAuth adminOnly>
@@ -202,6 +221,22 @@ export default function App() {
                   element={
                     <RequireAuth adminOnly>
                       <AdminAdmissionsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="students"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminStudentsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="teachers"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminTeachersPage />
                     </RequireAuth>
                   }
                 />

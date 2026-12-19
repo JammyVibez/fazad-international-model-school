@@ -27,8 +27,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(circle at 85% 12%, rgba(43, 108, 176, 0.3), transparent 34%),
-    radial-gradient(circle at 8% 92%, rgba(195, 154, 62, 0.18), transparent 32%),
+  background-image: radial-gradient(circle at 85% 12%, rgba(14, 165, 233, 0.3), transparent 34%),
+    radial-gradient(circle at 8% 92%, rgba(249, 115, 22, 0.18), transparent 32%),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: auto, auto, 72px 72px, 72px 72px;
@@ -90,8 +90,8 @@
   height: 21px;
   margin-top: 2px;
   border-radius: 50%;
-  background: rgba(215, 177, 92, 0.18);
-  border: 1px solid rgba(215, 177, 92, 0.45);
+  background: rgba(251, 146, 60, 0.18);
+  border: 1px solid rgba(251, 146, 60, 0.45);
   color: var(--gold-300);
   flex: 0 0 auto;
 }
@@ -351,7 +351,7 @@
   flex-direction: column;
   padding: 24px 16px 20px;
   background: var(--navy-950);
-  background-image: radial-gradient(circle at 20% 0%, rgba(43, 108, 176, 0.22), transparent 34%);
+  background-image: radial-gradient(circle at 20% 0%, rgba(14, 165, 233, 0.22), transparent 34%);
   color: var(--white);
   overflow-y: auto;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1346,7 +1346,7 @@
 .admin-json:focus {
   outline: none;
   border-color: var(--gold-400);
-  box-shadow: 0 0 0 3px rgba(215, 177, 92, 0.2);
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.2);
 }
 
 .admin-json__actions {
@@ -1391,7 +1391,7 @@
 
 .admin-stat:hover {
   transform: translateY(-3px);
-  border-color: rgba(195, 154, 62, 0.55);
+  border-color: rgba(249, 115, 22, 0.55);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1567,23 +1567,56 @@
 }
 
 .status-badge--new {
-  background: #fff4da;
-  color: #7a5600;
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .status-badge--contacted {
-  background: #e8f1fb;
-  color: #1f4f87;
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
-.status-badge--enrolled {
+.status-badge--enrolled,
+.status-badge--active {
   background: #e7f6ee;
   color: #166a43;
 }
 
-.status-badge--closed {
+.status-badge--graduated {
+  background: #e0f2fe;
+  color: #0f2957;
+}
+
+.status-badge--on_leave {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.status-badge--suspended,
+.status-badge--withdrawn {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-badge--closed,
+.status-badge--inactive {
   background: #eef1f5;
   color: #5e6c7d;
+}
+
+.status-badge--pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.status-badge--verified {
+  background: #e7f6ee;
+  color: #166a43;
+}
+
+.status-badge--rejected {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .admin-recent-list,
@@ -1656,7 +1689,7 @@
 
 .admin-message-list li.is-unread .admin-message-list__dot {
   background: var(--gold-500);
-  box-shadow: 0 0 0 3px rgba(195, 154, 62, 0.18);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
 }
 
 .admin-message-list strong {
@@ -1694,7 +1727,7 @@
 
 .admin-quick:hover {
   transform: translateY(-2px);
-  border-color: rgba(195, 154, 62, 0.6);
+  border-color: rgba(249, 115, 22, 0.6);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1789,7 +1822,7 @@
 
 .admin-media-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(195, 154, 62, 0.5);
+  border-color: rgba(249, 115, 22, 0.5);
   box-shadow: var(--shadow-sm);
 }
 
@@ -2781,7 +2814,7 @@
   margin-top: 20px;
   padding: 18px 20px;
   background: #fbf6e9;
-  border: 1px solid rgba(195, 154, 62, 0.35);
+  border: 1px solid rgba(249, 115, 22, 0.35);
   border-left: 3px solid var(--gold-500);
 }
 
@@ -2842,7 +2875,7 @@
   justify-content: center;
   padding: 14px 16px;
   background: #fbf6e9;
-  border: 1px solid rgba(195, 154, 62, 0.35);
+  border: 1px solid rgba(249, 115, 22, 0.35);
   border-left: 3px solid var(--gold-500);
 }
 
@@ -2954,7 +2987,7 @@
 
 .portal-quick-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(195, 154, 62, 0.55);
+  border-color: rgba(249, 115, 22, 0.55);
   box-shadow: var(--shadow-sm);
 }
 
@@ -3184,7 +3217,7 @@
 }
 
 .mail-item.is-unread {
-  border-color: rgba(195, 154, 62, 0.65);
+  border-color: rgba(249, 115, 22, 0.65);
   background: #fffdf7;
 }
 
