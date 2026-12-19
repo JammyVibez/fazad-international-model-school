@@ -1,0 +1,74 @@
+[
+  {
+    "id": "p1",
+    "title": "Admissions Open for the 2027/2028 Academic Session",
+    "slug": "admissions-open-2027-2028",
+    "excerpt": "Applications are now welcome for Nursery, Primary, Junior Secondary and Senior Secondary places.",
+    "content": "FAZAD International Model School is pleased to announce that admissions are open for the 2027/2028 academic session.\n\nWe welcome enquiries from new and transfer families for Nursery, Primary, Junior Secondary and Senior Secondary classes. Our admissions team is available to guide you through every step, from your first visit to registration.\n\nTo begin, complete the online admission enquiry form on our Admissions page or visit the school office. Our team will contact you to arrange a school visit and an age-appropriate assessment.\n\nPlaces are limited and offered subject to availability. We look forward to welcoming your family to the FAZAD community.",
+    "category": "Announcement",
+    "image_url": "/images/campus.webp",
+    "event_date": null,
+    "is_published": true,
+    "is_featured": true
+  },
+  {
+    "id": "p2",
+    "title": "Second Term Resumption Notice",
+    "slug": "second-term-resumption-notice",
+    "excerpt": "All students are expected to resume for the second term on Monday, 4 January 2027.",
+    "content": "Dear parents and guardians,\n\nThis is to remind you that the second term of the 2026/2027 academic session begins on Monday, 4 January 2027. Boarding students should arrive on Sunday, 3 January 2027, between 2:00 PM and 5:00 PM.\n\nDay students should arrive before 7:45 AM on Monday. All students are expected to resume in full school uniform with the required books and materials for the term.\n\nPlease ensure that all school fees are paid before resumption. Parents who need to discuss payment arrangements may contact the school bursary.\n\nWe wish every student a productive and successful term.",
+    "category": "Notice",
+    "image_url": "/images/primary.webp",
+    "event_date": "2027-01-04",
+    "is_published": true,
+    "is_featured": false
+  },
+  {
+    "id": "p3",
+    "title": "Inter-House Sports Festival Returns This Term",
+    "slug": "inter-house-sports-festival-2027",
+    "excerpt": "Our houses are preparing for a day of athletics, teamwork and school spirit.",
+    "content": "Our annual Inter-House Sports Festival is back. This term, students will compete in track and field events, football, relay races and traditional games.\n\nEvery house is preparing with energy and pride. Parents and guardians are warmly invited to join us on the school field for the final day of competition.\n\nFurther details on the date, time and dress code will be shared through the school office and class teachers. Let us cheer our young athletes on!",
+    "category": "Event",
+    "image_url": "/images/sports.webp",
+    "event_date": "2027-02-12",
+    "is_published": true,
+    "is_featured": false
+  },
+  {
+    "id": "p4",
+    "title": "Cultural Day: A Celebration of Our Heritage",
+    "slug": "cultural-day-celebration-of-heritage",
+    "excerpt": "Students showcased the beauty, colour and diversity of Nigerian culture.",
+    "content": "Our Cultural Day was a vibrant celebration of the languages, food, music, dress and traditions that make Nigeria special.\n\nStudents performed traditional dances, shared folktales and displayed arts and crafts from different parts of the country. Parents and staff joined in the celebration, cheering every performance with pride.\n\nWe are grateful to our teachers, parents and students for making the day memorable. Events like these help our children understand and appreciate their heritage while building confidence and respect for others.",
+    "category": "News",
+    "image_url": "/images/culture.webp",
+    "event_date": "2026-11-20",
+    "is_published": true,
+    "is_featured": false
+  },
+  {
+    "id": "p5",
+    "title": "Reading Week Inspires a Love for Books",
+    "slug": "reading-week-inspires-love-for-books",
+    "excerpt": "A week of stories, reading challenges and creative writing across the school.",
+    "content": "Our Reading Week encouraged every class to read more, share stories and celebrate the joy of books.\n\nActivities included drop-everything-and-read sessions, story circles, book quizzes and a creative writing challenge. Our library was busy all week, and many students discovered new authors and subjects to explore.\n\nReading opens doors. We encourage parents to keep the habit alive at home by setting aside a short reading time each evening and talking with their children about what they have read.",
+    "category": "Academic",
+    "image_url": "/images/library.webp",
+    "event_date": null,
+    "is_published": true,
+    "is_featured": false
+  },
+  {
+    "id": "p6",
+    "title": "Preparing Our Senior Students for Life Beyond School",
+    "slug": "preparing-senior-students-for-life-beyond-school",
+    "excerpt": "Career guidance, study skills and university preparation for our graduating class.",
+    "content": "Our Senior Secondary students have taken part in a programme designed to prepare them for life after school.\n\nSessions covered study planning, examination techniques, university applications, communication and career exploration. Students also met with mentors who shared practical advice on choosing a path that fits their strengths and interests.\n\nWe are proud of our senior students and remain committed to helping them leave FAZAD with the results, confidence and character they need to succeed.",
+    "category": "Academic",
+    "image_url": "/images/senior.webp",
+    "event_date": null,
+    "is_published": true,
+    "is_featured": false
+  }
+]

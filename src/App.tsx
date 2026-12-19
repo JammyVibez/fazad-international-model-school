@@ -1,0 +1,169 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { PageLoader } from './components/Spinner';
+import { PublicLayout } from './components/PublicLayout';
+import { ScrollToTop } from './components/ScrollToTop';
+import { AuthProvider } from './context/AuthContext';
+import { DataProvider } from './context/DataContext';
+import { AdminLayout } from './admin/AdminLayout';
+import { RequireAuth } from './admin/RequireAuth';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })));
+const AcademicsPage = lazy(() => import('./pages/AcademicsPage').then((module) => ({ default: module.AcademicsPage })));
+const AdmissionsPage = lazy(() =>
+  import('./pages/AdmissionsPage').then((module) => ({ default: module.AdmissionsPage })),
+);
+const GalleryPage = lazy(() => import('./pages/GalleryPage').then((module) => ({ default: module.GalleryPage })));
+const NewsPage = lazy(() => import('./pages/NewsPage').then((module) => ({ default: module.NewsPage })));
+const NewsArticlePage = lazy(() =>
+  import('./pages/NewsArticlePage').then((module) => ({ default: module.NewsArticlePage })),
+);
+const ContactPage = lazy(() => import('./pages/ContactPage').then((module) => ({ default: module.ContactPage })));
+const NoticeboardPage = lazy(() =>
+  import('./pages/NoticeboardPage').then((module) => ({ default: module.NoticeboardPage })),
+);
+const ElearningPage = lazy(() => import('./pages/ElearningPage').then((module) => ({ default: module.ElearningPage })));
+const ResultsPage = lazy(() => import('./pages/ResultsPage').then((module) => ({ default: module.ResultsPage })));
+const PinShopPage = lazy(() => import('./pages/PinShopPage').then((module) => ({ default: module.PinShopPage })));
+const MarketplacePage = lazy(() =>
+  import('./pages/MarketplacePage').then((module) => ({ default: module.MarketplacePage })),
+);
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
+
+const AdminLoginPage = lazy(() =>
+  import('./admin/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })),
+);
+const AdminOverviewPage = lazy(() =>
+  import('./admin/AdminOverviewPage').then((module) => ({ default: module.AdminOverviewPage })),
+);
+const AdminContentPage = lazy(() =>
+  import('./admin/AdminContentPage').then((module) => ({ default: module.AdminContentPage })),
+);
+const AdminGalleryPage = lazy(() =>
+  import('./admin/AdminGalleryPage').then((module) => ({ default: module.AdminGalleryPage })),
+);
+const AdminNewsPage = lazy(() => import('./admin/AdminNewsPage').then((module) => ({ default: module.AdminNewsPage })));
+const AdminStatisticsPage = lazy(() =>
+  import('./admin/AdminStatisticsPage').then((module) => ({ default: module.AdminStatisticsPage })),
+);
+const AdminAdmissionsPage = lazy(() =>
+  import('./admin/AdminAdmissionsPage').then((module) => ({ default: module.AdminAdmissionsPage })),
+);
+const AdminMessagesPage = lazy(() =>
+  import('./admin/AdminMessagesPage').then((module) => ({ default: module.AdminMessagesPage })),
+);
+const AdminTeamPage = lazy(() => import('./admin/AdminTeamPage').then((module) => ({ default: module.AdminTeamPage })));
+const AdminNoticesPage = lazy(() =>
+  import('./admin/AdminNoticesPage').then((module) => ({ default: module.AdminNoticesPage })),
+);
+const AdminElearningPage = lazy(() =>
+  import('./admin/AdminElearningPage').then((module) => ({ default: module.AdminElearningPage })),
+);
+const AdminResultsPage = lazy(() =>
+  import('./admin/AdminResultsPage').then((module) => ({ default: module.AdminResultsPage })),
+);
+const AdminPinsPage = lazy(() => import('./admin/AdminPinsPage').then((module) => ({ default: module.AdminPinsPage })));
+const AdminMarketplacePage = lazy(() =>
+  import('./admin/AdminMarketplacePage').then((module) => ({ default: module.AdminMarketplacePage })),
+);
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AuthProvider>
+        <DataProvider>
+          <Suspense fallback={<PageLoader label="Loading the school website…" />}>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/academics" element={<AcademicsPage />} />
+                <Route path="/admissions" element={<AdmissionsPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/news/:slug" element={<NewsArticlePage />} />
+                <Route path="/noticeboard" element={<NoticeboardPage />} />
+                <Route path="/elearning" element={<ElearningPage />} />
+                <Route path="/results" element={<ResultsPage />} />
+                <Route path="/pin-shop" element={<PinShopPage />} />
+                <Route path="/marketplace" element={<MarketplacePage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth>
+                    <AdminLayout />
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<AdminOverviewPage />} />
+                <Route path="content" element={<AdminContentPage />} />
+                <Route path="gallery" element={<AdminGalleryPage />} />
+                <Route path="news" element={<AdminNewsPage />} />
+                <Route path="statistics" element={<AdminStatisticsPage />} />
+                <Route path="notices" element={<AdminNoticesPage />} />
+                <Route path="elearning" element={<AdminElearningPage />} />
+                <Route
+                  path="results"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminResultsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="pins"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminPinsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="marketplace"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminMarketplacePage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="admissions"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminAdmissionsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="messages"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminMessagesPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="team"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminTeamPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/admin" replace />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </DataProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

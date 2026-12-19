@@ -1,0 +1,318 @@
+{
+  "school": {
+    "name": "FAZAD International Model School",
+    "shortName": "FAZAD Int'l Model School",
+    "motto": "Excellence Through Quality Education",
+    "tagline": "Building Bright Minds. Shaping Tomorrow's Leaders.",
+    "locationLine": "Sanaje/Tunga-Makama, Tafa LGA, Niger State",
+    "footerDescription": "A caring Nigerian school where academic excellence, strong moral values and confident character grow together.",
+    "logoUrl": "/logo.png"
+  },
+  "hero": {
+    "eyebrow": "Excellence Through Quality Education",
+    "titleLine1": "Building Bright Minds.",
+    "titleLine2": "Shaping Tomorrow's Leaders.",
+    "description": "At FAZAD INTERNATIONAL MODEL SCHOOL, we are committed to nurturing intellectual excellence, strong moral values and the confidence every child needs to succeed.",
+    "primaryCta": "Explore Our School",
+    "secondaryCta": "Apply for Admission",
+    "image": "/images/hero-students.webp",
+    "imageCaption": "Illustrative photograph",
+    "highlights": ["Nursery to Senior Secondary", "Tafa LGA, Niger State", "Admissions Open"]
+  },
+  "welcome": {
+    "eyebrow": "Welcome",
+    "title": "Welcome to FAZAD INTERNATIONAL MODEL SCHOOL",
+    "paragraphs": [
+      "FAZAD International Model School is an institution committed to academic excellence, character development and discipline. We provide a warm, purposeful learning environment where every child is known, encouraged and challenged to give their best.",
+      "From our early years classrooms to our senior secondary school, we combine a strong Nigerian curriculum with modern teaching methods. Our pupils learn to think clearly, communicate confidently and act with integrity.",
+      "We believe education is a partnership between the school, the family and the community. Together, we prepare children not only for examinations, but for a successful and meaningful life."
+    ],
+    "imageMain": "/images/campus.webp",
+    "imageSecondary": "/images/classroom.webp",
+    "badgeTitle": "Our Promise",
+    "badgeText": "Excellence Through Quality Education",
+    "signatureName": "The School Management",
+    "signatureRole": "FAZAD International Model School"
+  },
+  "why": {
+    "eyebrow": "Why Choose Us",
+    "title": "An education that shapes the whole child",
+    "intro": "Families choose FAZAD International Model School for our commitment to high standards, caring teachers and a learning community built on respect.",
+    "items": [
+      {
+        "title": "Academic Excellence",
+        "description": "A well-planned curriculum, regular assessment and targeted support help every learner achieve strong results and lasting confidence."
+      },
+      {
+        "title": "Qualified & Dedicated Teachers",
+        "description": "Our teachers are skilled, patient and committed to knowing each child. They bring lessons to life and inspire a genuine love for learning."
+      },
+      {
+        "title": "Moral & Character Development",
+        "description": "Discipline, honesty, respect and responsibility are taught and practised daily, shaping children of strong character."
+      },
+      {
+        "title": "Conducive Learning Environment",
+        "description": "Bright classrooms, a clean campus and a calm, safe atmosphere help children feel secure and ready to learn."
+      },
+      {
+        "title": "Modern Teaching Methods",
+        "description": "Learner-centred lessons, practical activities and thoughtful use of technology make learning active and relevant."
+      },
+      {
+        "title": "Holistic Child Development",
+        "description": "Academics, sports, creative arts, leadership and culture are balanced so every child grows in mind, body and heart."
+      }
+    ]
+  },
+  "levels": {
+    "eyebrow": "Our Academic Levels",
+    "title": "From first steps to future-ready graduates",
+    "intro": "From early learning to advanced studies, we provide quality education at every stage.",
+    "items": [
+      {
+        "id": "nursery",
+        "name": "Nursery Education",
+        "tag": "Early Years",
+        "description": "A strong foundation for lifelong learning through play, discovery, language and gentle guidance.",
+        "image": "/images/nursery.webp",
+        "link": "/academics#nursery"
+      },
+      {
+        "id": "primary",
+        "name": "Primary Education",
+        "tag": "Basic Education",
+        "description": "Building strong literacy, numeracy and problem-solving skills for a brighter future.",
+        "image": "/images/primary.webp",
+        "link": "/academics#primary"
+      },
+      {
+        "id": "junior",
+        "name": "Junior Secondary School",
+        "tag": "JSS 1 – 3",
+        "description": "Developing knowledge, confidence and independent study habits in a supportive setting.",
+        "image": "/images/junior.webp",
+        "link": "/academics#junior"
+      },
+      {
+        "id": "senior",
+        "name": "Senior Secondary School",
+        "tag": "SSS 1 – 3",
+        "description": "Preparing students for higher education, career choices and responsible leadership.",
+        "image": "/images/senior.webp",
+        "link": "/academics#senior"
+      }
+    ]
+  },
+  "stats": {
+    "eyebrow": "Our School at a Glance",
+    "title": "A legacy of excellence and a commitment to quality education",
+    "intro": "Our school community continues to grow, with a clear focus on quality education at every level.",
+    "note": "Official figures will be published here once confirmed by the school administration.",
+    "items": [
+      { "id": "years", "label": "Years of Academic Excellence", "value": "00", "suffix": "+", "note": "To be confirmed" },
+      { "id": "teachers", "label": "Qualified Teachers", "value": "00", "suffix": "+", "note": "To be confirmed" },
+      { "id": "students", "label": "Students Enrolled", "value": "000", "suffix": "+", "note": "To be confirmed" },
+      { "id": "programmes", "label": "Academic Programmes", "value": "04", "suffix": "", "note": "Nursery to SSS" }
+    ]
+  },
+  "management": {
+    "eyebrow": "From the School Management",
+    "title": "A word of welcome from our leadership",
+    "quote": "Education is the key to a brighter future, and every child deserves the chance to shine.",
+    "paragraphs": [
+      "At FAZAD International Model School, we believe that education is the key to a brighter future. Our goal is to provide quality education in a disciplined and supportive environment where every child can thrive.",
+      "We are committed to high academic standards, strong moral values and the all-round development of every learner. Our dedicated teachers work closely with parents to help each child discover and develop their God-given talents.",
+      "Together, let us build a generation of responsible, confident and successful leaders.",
+      "You are warmly welcome to join our school family."
+    ],
+    "name": "The School Management",
+    "role": "FAZAD International Model School",
+    "photo": "/images/management.webp",
+    "photoNote": "Management portrait placeholder"
+  },
+  "galleryPreview": {
+    "eyebrow": "School Life",
+    "title": "Moments that make our school special",
+    "intro": "A glimpse of learning, friendship, culture and celebration at FAZAD International Model School."
+  },
+  "news": {
+    "eyebrow": "News & Announcements",
+    "title": "What's happening at FAZAD",
+    "intro": "Stay informed about school announcements, academic updates, events and important notices."
+  },
+  "cta": {
+    "eyebrow": "Begin Your Journey",
+    "title": "Give Your Child the Foundation for a Brighter Future.",
+    "description": "Join a school community where your child is valued, challenged and prepared for success. Admissions enquiries are welcome at every level.",
+    "buttonLabel": "Begin Your Admission Journey",
+    "image": "/images/graduation.webp"
+  },
+  "contact": {
+    "address": "Sanaje/Tunga-Makama, Tafa Local Government Area, Niger State, Nigeria.",
+    "addressLines": ["Sanaje/Tunga-Makama", "Tafa Local Government Area", "Niger State, Nigeria"],
+    "phones": ["08086511682", "07084779894", "09077615013"],
+    "whatsapp": "2348086511682",
+    "hours": [
+      { "day": "Monday – Friday", "time": "7:30 AM – 4:00 PM" },
+      { "day": "Saturday", "time": "9:00 AM – 1:00 PM (enquiries)" },
+      { "day": "Sunday", "time": "Closed" }
+    ],
+    "mapQuery": "Tunga Sanaje, Tafa LGA, Niger State, Nigeria",
+    "socials": { "facebook": "", "instagram": "", "x": "", "youtube": "" }
+  },
+  "admissions": {
+    "statusText": "Admissions are open for the 2027/2028 academic session.",
+    "intro": "We welcome applications from families who share our commitment to excellence, discipline and character. Our admissions team is here to guide you through every step of the journey.",
+    "requirements": [
+      "Completed admission enquiry form",
+      "Birth certificate or declaration of age",
+      "Recent passport photographs",
+      "Previous school report card and transfer certificate (for transfers)",
+      "Evidence of payment of the application fee"
+    ],
+    "process": [
+      { "title": "Submit Your Enquiry", "description": "Complete the online admission enquiry form or visit the school office to collect a form." },
+      { "title": "Visit & Assessment", "description": "Our admissions team will contact you to arrange a school visit and an age-appropriate assessment or interview." },
+      { "title": "Receive an Offer", "description": "Successful applicants receive an admission offer with a list of requirements and next steps." },
+      { "title": "Register & Resume", "description": "Complete registration, pay the required fees and join the FAZAD school family." }
+    ],
+    "classes": ["Creche / Pre-Nursery", "Nursery 1", "Nursery 2", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS 1", "JSS 2", "JSS 3", "SSS 1", "SSS 2", "SSS 3"],
+    "faqs": [
+      { "question": "What ages do you admit?", "answer": "We admit children into our early years programme from age 2 and continue through Nursery, Primary and Secondary school. Placement is based on age and an assessment of the child's readiness." },
+      { "question": "When can I apply?", "answer": "We accept enquiries throughout the year. Placement is subject to space in the requested class. Contact the school office for current availability." },
+      { "question": "Do you accept transfer students?", "answer": "Yes. Transfer students are welcome. Please provide the previous school's report card and transfer certificate, and our team will guide you through placement." },
+      { "question": "What documents are needed for admission?", "answer": "You will need the completed form, the child's birth certificate or age declaration, recent passport photographs, the previous school report (for transfers) and evidence of payment of the application fee." },
+      { "question": "Is there an entrance assessment?", "answer": "Yes. Children applying to Primary and Secondary classes complete an age-appropriate assessment in literacy, numeracy and general reasoning. Early years applicants meet with the teacher." },
+      { "question": "How will I know my application was received?", "answer": "You will see a confirmation on screen after submitting the online enquiry form. Our admissions team will contact you using the phone number or email address you provided." }
+    ],
+    "formNote": "Submitting this form is an admission enquiry, not a final offer. Our team will contact you within two working days."
+  },
+  "academics": {
+    "intro": "Our academic programme is carefully designed to build knowledge, skills and character at every stage. Each level has clear goals and a caring approach that helps children progress with confidence.",
+    "philosophy": "We combine the rigour of the Nigerian curriculum with modern, learner-centred teaching. Children learn through clear instruction, practical discovery, reflection and collaboration.",
+    "details": [
+      {
+        "id": "nursery",
+        "name": "Nursery Education",
+        "ageRange": "Ages 2 – 5",
+        "overview": "Our Nursery programme gives young children a happy, secure start to school. We build early language, number sense, motor skills and social confidence through play-based learning.",
+        "approach": "Learning is hands-on and joyful. Teachers use stories, songs, sensory play, creative art and guided activities to help children explore their world and learn how to share, listen and follow simple routines.",
+        "objectives": [
+          "Develop early literacy and numeracy through play and conversation.",
+          "Build fine and gross motor skills with practical, creative activities.",
+          "Encourage curiosity, independence and a positive attitude to school.",
+          "Teach kindness, sharing, patience and respect for others."
+        ],
+        "benefits": [
+          "A smooth, confident transition into Primary school.",
+          "Strong communication and listening skills.",
+          "Early social and emotional maturity.",
+          "A joyful first experience of learning."
+        ],
+        "subjects": ["Early Literacy", "Number Work", "Phonics", "Rhymes & Storytelling", "Creative Art", "Music & Movement", "Health Habits"],
+        "image": "/images/nursery.webp"
+      },
+      {
+        "id": "primary",
+        "name": "Primary Education",
+        "ageRange": "Ages 6 – 11",
+        "overview": "Our Primary programme builds firm foundations in literacy, numeracy and inquiry. We help pupils become confident readers, clear writers and thoughtful problem-solvers.",
+        "approach": "Lessons are structured and engaging, with clear explanations, guided practice and independent work. Pupils learn through projects, discussion, practical activities and regular feedback.",
+        "objectives": [
+          "Establish strong reading, writing and mathematical skills.",
+          "Develop inquiring minds through science and discovery.",
+          "Build confidence in speaking, presenting and working in teams.",
+          "Instil discipline, honesty and responsibility."
+        ],
+        "benefits": [
+          "Excellent preparation for Junior Secondary school.",
+          "Independent study habits and time management.",
+          "Strong verbal and written communication.",
+          "A growing sense of responsibility and service."
+        ],
+        "subjects": ["English Studies", "Mathematics", "Basic Science & Technology", "National Values", "Social Studies", "Creative Arts", "Physical & Health Education", "Computer Studies"],
+        "image": "/images/primary.webp"
+      },
+      {
+        "id": "junior",
+        "name": "Junior Secondary School",
+        "ageRange": "JSS 1 – 3",
+        "overview": "Our Junior Secondary programme broadens pupils' knowledge and helps them discover their strengths. We emphasise independent thinking, careful study and positive character.",
+        "approach": "Subject specialists guide pupils through a broad curriculum with laboratory work, projects, debates and continuous assessment. Regular feedback helps every learner improve.",
+        "objectives": [
+          "Strengthen core academic skills across a broad curriculum.",
+          "Develop scientific, analytical and creative thinking.",
+          "Build confidence, self-discipline and effective study habits.",
+          "Guide pupils toward suitable Senior Secondary pathways."
+        ],
+        "benefits": [
+          "Smooth transition to Senior Secondary school.",
+          "Strong preparation for national examinations.",
+          "Greater independence and self-confidence.",
+          "Clear awareness of personal talents and interests."
+        ],
+        "subjects": ["English Language", "Mathematics", "Basic Science", "Basic Technology", "Business Studies", "Social Studies", "Civic Education", "French", "Computer Studies", "Creative Arts"],
+        "image": "/images/junior.webp"
+      },
+      {
+        "id": "senior",
+        "name": "Senior Secondary School",
+        "ageRange": "SSS 1 – 3",
+        "overview": "Our Senior Secondary programme prepares students for external examinations, higher education and purposeful adult life. Students receive focused guidance in their chosen pathway.",
+        "approach": "Teaching is rigorous and personalised. Students work with subject specialists, complete practical laboratories, take part in seminars and receive mentoring for examination success and career planning.",
+        "objectives": [
+          "Achieve strong results in WASSCE, NECO and JAMB examinations.",
+          "Develop deep subject knowledge and critical reasoning.",
+          "Prepare students for university, college and career pathways.",
+          "Nurture leadership, integrity and service to community."
+        ],
+        "benefits": [
+          "Confident, well-prepared examination candidates.",
+          "Smooth transition into higher education.",
+          "Strong research, presentation and problem-solving skills.",
+          "Mature judgment and responsible leadership."
+        ],
+        "subjects": ["English Language", "Mathematics", "Civic Education", "Biology", "Chemistry", "Physics", "Agricultural Science", "Economics", "Government", "Literature-in-English", "Financial Accounting", "ICT"],
+        "image": "/images/senior.webp"
+      }
+    ]
+  },
+  "about": {
+    "introTitle": "A school built on purpose, excellence and character.",
+    "paragraphs": [
+      "FAZAD International Model School is a co-educational Nigerian school located at Sanaje/Tunga-Makama in Tafa Local Government Area of Niger State. We provide quality education from Nursery through Senior Secondary school in a calm, disciplined and welcoming environment.",
+      "Our name reflects our mission: to be a model of educational excellence. We combine a strong academic programme with moral instruction, personal mentoring and a wide range of co-curricular opportunities.",
+      "Every child who joins our school becomes part of a caring community. Our teachers, parents and management work as partners to help each learner grow in knowledge, confidence and character."
+    ],
+    "vision": "To be a leading model school in Nigeria, recognised for academic excellence, strong moral values and graduates who make a positive difference in their communities and the world.",
+    "mission": "To provide quality education and strong character formation in a supportive environment, empowering every child with the knowledge, skills and values needed to succeed and to serve.",
+    "coreValues": [
+      { "title": "Excellence", "description": "We pursue high standards in teaching, learning and personal effort." },
+      { "title": "Integrity", "description": "We act honestly, keep our word and take responsibility for our actions." },
+      { "title": "Discipline", "description": "We practise self-control, punctuality, order and respect for rules." },
+      { "title": "Respect", "description": "We value every person, celebrate our differences and treat others with dignity." },
+      { "title": "Service", "description": "We use our talents to help others and to improve our community." }
+    ],
+    "philosophyTitle": "Every child is uniquely gifted.",
+    "philosophyIntro": "We believe education should develop the mind, shape the character and awaken a sense of purpose. Our approach balances academic rigour with creativity, service and care.",
+    "pillars": [
+      { "title": "Knowledge", "description": "A strong, broad curriculum that builds deep understanding and independent thought." },
+      { "title": "Character", "description": "Moral instruction and daily practice that form habits of honesty, discipline and respect." },
+      { "title": "Creativity", "description": "Opportunities in arts, music, science and technology that spark curiosity and innovation." },
+      { "title": "Community", "description": "A culture of teamwork, service and respect for family, school and country." }
+    ],
+    "facilities": [
+      { "title": "Modern Classrooms", "description": "Bright, well-ventilated classrooms designed for focused learning and interaction." },
+      { "title": "Science Laboratories", "description": "Practical spaces where students investigate, test ideas and learn through experiment." },
+      { "title": "ICT Centre", "description": "Guided access to computers that builds digital skills for modern learning and work." },
+      { "title": "Library & Reading Room", "description": "A quiet, welcoming space that encourages reading, research and independent study." },
+      { "title": "Sports & Recreation", "description": "Open grounds and organised games that build fitness, teamwork and healthy competition." },
+      { "title": "Safe & Caring Campus", "description": "A clean, supervised environment where children feel secure and valued." }
+    ],
+    "facilitiesImage": "/images/campus.webp"
+  },
+  "footer": {
+    "copyright": "© 2026 FAZAD International Model School. All Rights Reserved."
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "notices": [
+    {
+      "id": "n1",
+      "title": "First Term Examination Timetable Released",
+      "content": "The examination timetable for the first term is now available. Students should collect a copy from their class teacher and arrive at each examination hall fifteen minutes before the start time. All students must bring their own writing materials and school identification.",
+      "target_audience": "students",
+      "target_class": "JSS 2A – SS 3",
+      "priority": "high",
+      "is_published": true,
+      "published_at": "2026-12-15",
+      "expires_at": "2027-03-31"
+    },
+    {
+      "id": "n2",
+      "title": "PTA General Meeting",
+      "content": "All parents and guardians are invited to the termly Parent-Teacher Association meeting in the school hall. The meeting will review the term, share academic progress and discuss plans for the coming session.",
+      "target_audience": "parents",
+      "target_class": "",
+      "priority": "high",
+      "is_published": true,
+      "published_at": "2026-12-10",
+      "expires_at": "2027-02-01"
+    },
+    {
+      "id": "n3",
+      "title": "New Session Resumption",
+      "content": "School resumes for the second term on Monday, 4 January 2027. Day students should arrive before 7:45 AM. Boarding students should report on Sunday, 3 January 2027 between 2:00 PM and 5:00 PM.",
+      "target_audience": "all",
+      "target_class": "",
+      "priority": "urgent",
+      "is_published": true,
+      "published_at": "2026-12-05",
+      "expires_at": "2027-02-01"
+    },
+    {
+      "id": "n4",
+      "title": "Reading Challenge Certificates",
+      "content": "Certificates for the Reading Week challenge are ready for collection from the school library. Well done to every student who completed their reading log.",
+      "target_audience": "all",
+      "target_class": "",
+      "priority": "medium",
+      "is_published": true,
+      "published_at": "2026-12-01",
+      "expires_at": "2027-01-31"
+    }
+  ],
+  "resources": [
+    {
+      "id": "r1",
+      "title": "Mathematics Revision Notes — Fractions",
+      "description": "Worked examples and practice questions on adding, subtracting and comparing fractions.",
+      "type": "document",
+      "url": "/academics#junior",
+      "subject": "Mathematics",
+      "class_level": "JSS 2A"
+    },
+    {
+      "id": "r2",
+      "title": "Basic Science: The Human Digestive System",
+      "description": "A short lesson video that explains each stage of digestion with simple diagrams.",
+      "type": "video",
+      "url": "/academics#junior",
+      "subject": "Basic Science",
+      "class_level": "JSS 2A"
+    },
+    {
+      "id": "r3",
+      "title": "Reading Comprehension Practice",
+      "description": "A printable worksheet with three short passages and questions for Primary 5 pupils.",
+      "type": "worksheet",
+      "url": "/academics#primary",
+      "subject": "English Language",
+      "class_level": "Primary 5"
+    },
+    {
+      "id": "r4",
+      "title": "Online Safety Guide for Students",
+      "description": "Simple rules for staying safe while learning online and using school devices.",
+      "type": "link",
+      "url": "/about",
+      "subject": "Computer Studies",
+      "class_level": "All Classes"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "a1",
+      "title": "Fractions Practice Exercise",
+      "instructions": "Complete questions 1 to 10 on page 42 of the mathematics workbook. Show all working clearly and submit on the next school day.",
+      "subject": "Mathematics",
+      "class_level": "JSS 2A",
+      "due_date": "2027-01-12"
+    },
+    {
+      "id": "a2",
+      "title": "My Community Writing Task",
+      "instructions": "Write a short essay of about 150 words describing one place in your community that you think is important. Use clear paragraphs and correct punctuation.",
+      "subject": "English Language",
+      "class_level": "Primary 5",
+      "due_date": "2027-01-14"
+    },
+    {
+      "id": "a3",
+      "title": "Plant Growth Observation",
+      "instructions": "Keep a simple daily record of a bean seed planted in a small container. Note the date, height and any changes you observe over seven days.",
+      "subject": "Basic Science",
+      "class_level": "JSS 2A",
+      "due_date": "2027-01-19"
+    }
+  ],
+  "results": [
+    { "id": "res1", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 17, "ca2": 16, "exam": 52 },
+    { "id": "res2", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 14, "exam": 48 },
+    { "id": "res3", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 17, "exam": 50 },
+    { "id": "res4", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 15, "exam": 44 },
+    { "id": "res5", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 18, "ca2": 17, "exam": 55 },
+    { "id": "res6", "admission_number": "FZ/2026/001", "student_name": "Chinedu Okafor", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 15, "exam": 47 },
+    { "id": "res7", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 18, "ca2": 17, "exam": 54 },
+    { "id": "res8", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 15, "exam": 49 },
+    { "id": "res9", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 16, "exam": 45 },
+    { "id": "res10", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 16, "ca2": 14, "exam": 43 },
+    { "id": "res11", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 17, "ca2": 16, "exam": 50 },
+    { "id": "res12", "admission_number": "FZ/2026/002", "student_name": "Aisha Mohammed", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 16, "exam": 48 },
+    { "id": "res13", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "English Language", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 13, "exam": 41 },
+    { "id": "res14", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Mathematics", "session": "2026/2027", "term": "First Term", "ca1": 15, "ca2": 15, "exam": 44 },
+    { "id": "res15", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Basic Science", "session": "2026/2027", "term": "First Term", "ca1": 13, "ca2": 14, "exam": 38 },
+    { "id": "res16", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Social Studies", "session": "2026/2027", "term": "First Term", "ca1": 12, "ca2": 13, "exam": 40 },
+    { "id": "res17", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Civic Education", "session": "2026/2027", "term": "First Term", "ca1": 14, "ca2": 15, "exam": 46 },
+    { "id": "res18", "admission_number": "FZ/2026/003", "student_name": "Emeka Adeyemi", "class_level": "JSS 2A", "subject": "Computer Studies", "session": "2026/2027", "term": "First Term", "ca1": 13, "ca2": 14, "exam": 42 }
+  ],
+  "pins": [
+    { "id": "pin1", "code": "FZAD-RES-2026", "type": "result", "status": "active", "expires_at": "2027-12-31", "student_email": "", "order_id": null, "used_at": null },
+    { "id": "pin2", "code": "FZAD-ADM-2026", "type": "admission", "status": "active", "expires_at": "2027-12-31", "student_email": "", "order_id": null, "used_at": null },
+    { "id": "pin3", "code": "FZAD-RES-2025", "type": "result", "status": "used", "expires_at": "2026-12-31", "student_email": "", "order_id": null, "used_at": "2026-11-28T09:20:00.000Z" }
+  ],
+  "pinOrders": [],
+  "products": [
+    { "id": "prod1", "name": "School Uniform Set (Junior)", "description": "Complete junior secondary uniform set: shirt, trousers and school tie.", "category": "Uniforms", "price": 12500, "stock": 40, "image_url": "", "is_active": true },
+    { "id": "prod2", "name": "Primary Mathematics Workbook", "description": "Termly mathematics workbook with worked examples and practice exercises.", "category": "Books", "price": 3200, "stock": 75, "image_url": "", "is_active": true },
+    { "id": "prod3", "name": "School Backpack", "description": "Durable navy school backpack with the FAZAD crest and padded straps.", "category": "Accessories", "price": 8500, "stock": 30, "image_url": "", "is_active": true },
+    { "id": "prod4", "name": "Exercise Book Pack (10)", "description": "Pack of ten ruled exercise books suitable for all classes.", "category": "Stationery", "price": 2800, "stock": 120, "image_url": "", "is_active": true }
+  ],
+  "orders": []
+}

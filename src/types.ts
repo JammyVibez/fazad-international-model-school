@@ -1,0 +1,428 @@
+export type Role = 'admin' | 'editor';
+
+export interface Profile {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+  createdAt?: string;
+}
+
+export interface WhyItem {
+  title: string;
+  description: string;
+}
+
+export interface AcademicLevel {
+  id: string;
+  name: string;
+  tag: string;
+  description: string;
+  image: string;
+  link: string;
+}
+
+export interface AcademicDetail {
+  id: string;
+  name: string;
+  ageRange: string;
+  overview: string;
+  approach: string;
+  objectives: string[];
+  benefits: string[];
+  subjects: string[];
+  image: string;
+}
+
+export interface StatItem {
+  id: string;
+  label: string;
+  value: string;
+  suffix: string;
+  note: string;
+}
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
+export interface ProcessStep {
+  title: string;
+  description: string;
+}
+
+export interface OpeningHour {
+  day: string;
+  time: string;
+}
+
+export interface CoreValue {
+  title: string;
+  description: string;
+}
+
+export interface Pillar {
+  title: string;
+  description: string;
+}
+
+export interface Facility {
+  title: string;
+  description: string;
+}
+
+export interface SiteContent {
+  school: {
+    name: string;
+    shortName: string;
+    motto: string;
+    tagline: string;
+    locationLine: string;
+    footerDescription: string;
+    logoUrl: string;
+  };
+  hero: {
+    eyebrow: string;
+    titleLine1: string;
+    titleLine2: string;
+    description: string;
+    primaryCta: string;
+    secondaryCta: string;
+    image: string;
+    imageCaption: string;
+    highlights: string[];
+  };
+  welcome: {
+    eyebrow: string;
+    title: string;
+    paragraphs: string[];
+    imageMain: string;
+    imageSecondary: string;
+    badgeTitle: string;
+    badgeText: string;
+    signatureName: string;
+    signatureRole: string;
+  };
+  why: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    items: WhyItem[];
+  };
+  levels: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    items: AcademicLevel[];
+  };
+  stats: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    note: string;
+    items: StatItem[];
+  };
+  management: {
+    eyebrow: string;
+    title: string;
+    quote: string;
+    paragraphs: string[];
+    name: string;
+    role: string;
+    photo: string;
+    photoNote: string;
+  };
+  galleryPreview: { eyebrow: string; title: string; intro: string };
+  news: { eyebrow: string; title: string; intro: string };
+  cta: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    buttonLabel: string;
+    image: string;
+  };
+  contact: {
+    address: string;
+    addressLines: string[];
+    phones: string[];
+    whatsapp: string;
+    hours: OpeningHour[];
+    mapQuery: string;
+    socials: { facebook: string; instagram: string; x: string; youtube: string };
+  };
+  admissions: {
+    statusText: string;
+    intro: string;
+    requirements: string[];
+    process: ProcessStep[];
+    classes: string[];
+    faqs: Faq[];
+    formNote: string;
+  };
+  academics: {
+    intro: string;
+    philosophy: string;
+    details: AcademicDetail[];
+  };
+  about: {
+    introTitle: string;
+    paragraphs: string[];
+    vision: string;
+    mission: string;
+    coreValues: CoreValue[];
+    philosophyTitle: string;
+    philosophyIntro: string;
+    pillars: Pillar[];
+    facilities: Facility[];
+    facilitiesImage: string;
+  };
+  footer: { copyright: string };
+}
+
+export type GalleryCategory =
+  | 'Academic Activities'
+  | 'School Events'
+  | 'Sports'
+  | 'Cultural Activities'
+  | 'Celebrations'
+  | 'Classroom Activities';
+
+export const GALLERY_CATEGORIES: GalleryCategory[] = [
+  'Academic Activities',
+  'School Events',
+  'Sports',
+  'Cultural Activities',
+  'Celebrations',
+  'Classroom Activities',
+];
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: GalleryCategory;
+  image_url: string;
+  description: string;
+  sort_order: number;
+  is_published: boolean;
+  created_at?: string;
+}
+
+export type PostCategory = 'Announcement' | 'Event' | 'Academic' | 'News' | 'Notice';
+
+export const POST_CATEGORIES: PostCategory[] = ['Announcement', 'Event', 'Academic', 'News', 'Notice'];
+
+export interface Post {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: PostCategory;
+  image_url: string;
+  event_date: string | null;
+  is_published: boolean;
+  is_featured: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type AdmissionStatus = 'new' | 'contacted' | 'enrolled' | 'closed';
+
+export const ADMISSION_STATUSES: AdmissionStatus[] = ['new', 'contacted', 'enrolled', 'closed'];
+
+export interface Admission {
+  id: string;
+  student_name: string;
+  date_of_birth: string;
+  gender: string;
+  class_applying: string;
+  parent_name: string;
+  phone: string;
+  email: string;
+  additional_info: string;
+  status: AdmissionStatus;
+  created_at: string;
+}
+
+export interface AdmissionPayload {
+  student_name: string;
+  date_of_birth: string;
+  gender: string;
+  class_applying: string;
+  parent_name: string;
+  phone: string;
+  email: string;
+  additional_info: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface ContactPayload {
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}
+
+// ---------------------------------------------------------------------------
+// School services
+// ---------------------------------------------------------------------------
+
+export type NoticeAudience = 'all' | 'students' | 'teachers' | 'parents';
+export type NoticePriority = 'low' | 'medium' | 'high' | 'urgent';
+export const NOTICE_AUDIENCES: NoticeAudience[] = ['all', 'students', 'teachers', 'parents'];
+export const NOTICE_PRIORITIES: NoticePriority[] = ['low', 'medium', 'high', 'urgent'];
+
+export interface Notice {
+  id: string;
+  title: string;
+  content: string;
+  target_audience: NoticeAudience;
+  target_class: string;
+  priority: NoticePriority;
+  is_published: boolean;
+  published_at: string;
+  expires_at: string | null;
+  created_at?: string;
+}
+
+export type ResourceType = 'document' | 'video' | 'link' | 'worksheet';
+export const RESOURCE_TYPES: ResourceType[] = ['document', 'video', 'link', 'worksheet'];
+
+export interface LearningResource {
+  id: string;
+  title: string;
+  description: string;
+  type: ResourceType;
+  url: string;
+  subject: string;
+  class_level: string;
+  created_at?: string;
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  instructions: string;
+  subject: string;
+  class_level: string;
+  due_date: string;
+  created_at?: string;
+}
+
+export const SCHOOL_CLASSES = [
+  'Pre-Nursery',
+  'Nursery 1',
+  'Nursery 2',
+  'Primary 1',
+  'Primary 2',
+  'Primary 3',
+  'Primary 4',
+  'Primary 5',
+  'Primary 6',
+  'JSS 1A',
+  'JSS 1B',
+  'JSS 2A',
+  'JSS 2B',
+  'JSS 3A',
+  'SS 1A',
+  'SS 1B',
+  'SS 2A',
+  'SS 2B',
+  'SS 3A',
+  'SS 3B',
+];
+
+export interface ResultRow {
+  id: string;
+  admission_number: string;
+  student_name: string;
+  class_level: string;
+  subject: string;
+  session: string;
+  term: string;
+  ca1: number;
+  ca2: number;
+  exam: number;
+  created_at?: string;
+}
+
+export type ResultInput = Omit<ResultRow, 'id' | 'created_at'> & { id?: string };
+
+export type PinType = 'admission' | 'result';
+export type PinStatus = 'active' | 'used' | 'expired' | 'revoked';
+export type PinOrderStatus = 'pending' | 'paid' | 'cancelled';
+
+export interface IssuedPin {
+  id: string;
+  code: string;
+  type: PinType;
+  status: PinStatus;
+  expires_at: string;
+  student_email: string;
+  order_id: string | null;
+  used_at: string | null;
+  created_at?: string;
+}
+
+export interface PinOrder {
+  id: string;
+  reference: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  pin_type: PinType;
+  amount: number;
+  status: PinOrderStatus;
+  pin_code: string | null;
+  created_at?: string;
+  paid_at?: string | null;
+}
+
+export type ProductCategory = 'Uniforms' | 'Books' | 'Stationery' | 'Accessories';
+export const PRODUCT_CATEGORIES: ProductCategory[] = ['Uniforms', 'Books', 'Stationery', 'Accessories'];
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  category: ProductCategory;
+  price: number;
+  stock: number;
+  image_url: string;
+  is_active: boolean;
+}
+
+export interface StoreOrderItem {
+  product_id: string;
+  name: string;
+  quantity: number;
+  unit_price: number;
+}
+
+export type StoreOrderStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
+export const STORE_ORDER_STATUSES: StoreOrderStatus[] = ['pending', 'confirmed', 'completed', 'cancelled'];
+
+export interface StoreOrder {
+  id: string;
+  reference: string;
+  customer_name: string;
+  phone: string;
+  email: string;
+  items: StoreOrderItem[];
+  total: number;
+  note: string;
+  status: StoreOrderStatus;
+  created_at?: string;
+}
