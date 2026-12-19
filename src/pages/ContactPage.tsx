@@ -94,12 +94,12 @@ export function ContactPage() {
       <Seo
         title="Contact Us"
         description="Contact FAZAD International Model School at Sanaje/Tunga-Makama, Tafa LGA, Niger State. Call 08086511682, 07084779894 or 09077615013, or send us a message."
-        image="/images/classroom.webp"
+        image={content.banners.contact || '/images/classroom.webp'}
       />
       <PageHero
         title="Contact Us"
         subtitle="We would love to hear from you. Reach the school office by phone, WhatsApp, message or a visit."
-        image="/images/classroom.webp"
+        image={content.banners.contact || '/images/classroom.webp'}
         crumb="Contact"
       />
 

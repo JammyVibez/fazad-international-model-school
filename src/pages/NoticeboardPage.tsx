@@ -5,6 +5,7 @@ import { PageHero } from '../components/PageHero';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
+import { useSiteData } from '../context/DataContext';
 import { fetchNotices } from '../lib/schoolApi';
 import { cn, formatDate, getErrorMessage, todayISO } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
 
@@ -20,6 +21,7 @@ const CHIPS: Array<{ id: Filter; label: string }> = [
 ];
 
 export function NoticeboardPage() {
+  const { content } = useSiteData();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,12 +73,12 @@ export function NoticeboardPage() {
       <Seo
         title="Noticeboard"
         description="Read current notices for students and parents at FAZAD International Model School."
-        image="/images/campus.webp"
+        image={content.banners.noticeboard || '/images/campus.webp'}
       />
       <PageHero
         title="Noticeboard"
         subtitle="Important updates for students, parents and the whole school community."
-        image="/images/campus.webp"
+        image={content.banners.noticeboard || '/images/campus.webp'}
         crumb="Noticeboard"
       />
 

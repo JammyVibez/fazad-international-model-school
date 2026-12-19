@@ -180,6 +180,20 @@ export interface SiteContent {
     pillars: Pillar[];
     facilities: Facility[];
     facilitiesImage: string;
+    philosophyImage: string;
+  };
+  banners: {
+    about: string;
+    academics: string;
+    admissions: string;
+    gallery: string;
+    news: string;
+    contact: string;
+    noticeboard: string;
+    elearning: string;
+    results: string;
+    pinShop: string;
+    marketplace: string;
   };
   footer: { copyright: string };
 }

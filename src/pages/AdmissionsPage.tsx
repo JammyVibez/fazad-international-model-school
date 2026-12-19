@@ -144,12 +144,12 @@ export function AdmissionsPage() {
       <Seo
         title="Admissions"
         description="Apply for admission to FAZAD International Model School. See admission requirements, process, available classes and submit an online admission enquiry."
-        image="/images/primary.webp"
+        image={content.banners.admissions || '/images/primary.webp'}
       />
       <PageHero
         title="Admissions"
         subtitle="A warm welcome awaits your child. Discover how to join the FAZAD International Model School family."
-        image="/images/primary.webp"
+        image={content.banners.admissions || '/images/primary.webp'}
         crumb="Admissions"
       />
 

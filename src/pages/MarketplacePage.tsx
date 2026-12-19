@@ -6,6 +6,7 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
+import { useSiteData } from '../context/DataContext';
 import { createStoreOrder, fetchProducts } from '../lib/schoolApi';
 import { formatDate, getErrorMessage, isValidEmail, isValidPhone } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
 
@@ -30,6 +31,7 @@ interface OrderForm {
 }
 
 export function MarketplacePage() {
+  const { content } = useSiteData();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,12 +125,12 @@ export function MarketplacePage() {
       <Seo
         title="School Store"
         description="Browse school uniforms, books, stationery and accessories at the FAZAD International Model School store and reserve items for pickup."
-        image="/images/campus.webp"
+        image={content.banners.marketplace || '/images/campus.webp'}
       />
       <PageHero
         title="School Store"
         subtitle="Reserve uniforms, books, stationery and school accessories for pickup at the school office."
-        image="/images/campus.webp"
+        image={content.banners.marketplace || '/images/campus.webp'}
         crumb="School Store"
       />
 

@@ -13,7 +13,7 @@ import { GALLERY_CATEGORIES, type GalleryCategory, type GalleryItem } from '../t
 type Filter = 'All' | GalleryCategory;
 
 export function GalleryPage() {
-  const { gallery, loading } = useSiteData();
+  const { content, gallery, loading } = useSiteData();
   const [activeCategory, setActiveCategory] = useState<Filter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -32,12 +32,12 @@ export function GalleryPage() {
       <Seo
         title="Gallery"
         description="See school life at FAZAD International Model School: academic activities, classroom moments, sports, cultural celebrations, school events and graduation."
-        image="/images/culture.webp"
+        image={content.banners.gallery || '/images/culture.webp'}
       />
       <PageHero
         title="Gallery"
         subtitle="A window into everyday life at FAZAD — learning, friendship, culture, faith and celebration."
-        image="/images/culture.webp"
+        image={content.banners.gallery || '/images/culture.webp'}
         crumb="Gallery"
       />
 

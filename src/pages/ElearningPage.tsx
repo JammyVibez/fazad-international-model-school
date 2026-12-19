@@ -5,6 +5,7 @@ import { PageHero } from '../components/PageHero';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
+import { useSiteData } from '../context/DataContext';
 import { fetchAssignments, fetchResources } from '../lib/schoolApi';
 import { cn, formatDate, getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
 
@@ -25,6 +26,7 @@ const TYPE_LABELS: Record<ResourceType, string> = {
 };
 
 export function ElearningPage() {
+  const { content } = useSiteData();
   const [resources, setResources] = useState<LearningResource[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,12 +74,12 @@ export function ElearningPage() {
       <Seo
         title="E-Learning"
         description="Access learning resources, worksheets, video lessons and assignments for FAZAD International Model School students."
-        image="/images/library.webp"
+        image={content.banners.elearning || '/images/library.webp'}
       />
       <PageHero
         title="E-Learning"
         subtitle="Learning resources and take-home assignments to keep every student growing beyond the classroom."
-        image="/images/library.webp"
+        image={content.banners.elearning || '/images/library.webp'}
         crumb="E-Learning"
       />
 

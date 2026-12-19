@@ -32,12 +32,12 @@ export function AboutPage() {
       <Seo
         title="About Us"
         description="Learn about FAZAD International Model School in Tafa LGA, Niger State: our vision, mission, core values, educational philosophy, facilities and leadership."
-        image="/images/campus.webp"
+        image={content.banners.about || '/images/campus.webp'}
       />
       <PageHero
         title="About Us"
         subtitle="A community built on excellence, discipline and care — shaping confident learners for a changing world."
-        image="/images/campus.webp"
+        image={content.banners.about || '/images/campus.webp'}
         crumb="About Us"
       />
 
@@ -153,7 +153,7 @@ export function AboutPage() {
           <Reveal className="philosophy__visual" delay={120}>
             <figure>
               <img
-                src="/images/classroom.webp"
+                src={about.philosophyImage || '/images/classroom.webp'}
                 alt="Illustrative photograph of a teacher supporting students in class"
                 loading="lazy"
                 decoding="async"

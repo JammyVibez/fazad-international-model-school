@@ -30,12 +30,12 @@ export function NewsPage() {
       <Seo
         title="News & Events"
         description="Read the latest news, announcements, academic updates, events and important notices from FAZAD International Model School."
-        image="/images/library.webp"
+        image={content.banners.news || '/images/library.webp'}
       />
       <PageHero
         title="News & Events"
         subtitle="Announcements, academic updates, events and important notices from the FAZAD school community."
-        image="/images/library.webp"
+        image={content.banners.news || '/images/library.webp'}
         crumb="News & Events"
       />
 

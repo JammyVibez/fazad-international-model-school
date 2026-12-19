@@ -17,6 +17,7 @@ const TABS = [
   { id: 'admissions', label: 'Admissions Info' },
   { id: 'academics', label: 'Academics Page' },
   { id: 'about', label: 'About Page' },
+  { id: 'banners', label: 'Page Banners' },
   { id: 'json', label: 'Advanced JSON' },
 ];
 
@@ -1465,15 +1466,55 @@ export function AdminContentPage() {
                 Add Facility
               </button>
               <div className="admin-field--full admin-mt">
-                <ImageField
-                  label="About Page Campus Image"
-                  value={draft.about.facilitiesImage}
-                  onChange={(url) => updateSection('about', { facilitiesImage: url })}
-                  folder="about"
-                />
+                <div className="admin-grid-2">
+                  <ImageField
+                    label="About Page Campus Image"
+                    value={draft.about.facilitiesImage}
+                    onChange={(url) => updateSection('about', { facilitiesImage: url })}
+                    folder="about"
+                  />
+                  <ImageField
+                    label="Educational Philosophy Image"
+                    value={draft.about.philosophyImage}
+                    onChange={(url) => updateSection('about', { philosophyImage: url })}
+                    folder="about"
+                  />
+                </div>
               </div>
             </AdminCard>
           </>
+        )}
+
+        {activeTab === 'banners' && (
+          <AdminCard
+            title="Subpage Hero Banners"
+            description="Upload, replace, or remove the top banner photograph on every page of the website."
+          >
+            <div className="admin-grid-2">
+              {([
+                { key: 'about', label: 'About Us Banner' },
+                { key: 'academics', label: 'Academics Banner' },
+                { key: 'admissions', label: 'Admissions Banner' },
+                { key: 'gallery', label: 'Gallery Banner' },
+                { key: 'news', label: 'News & Events Banner' },
+                { key: 'contact', label: 'Contact Us Banner' },
+                { key: 'noticeboard', label: 'Noticeboard Banner' },
+                { key: 'elearning', label: 'E-Learning Banner' },
+                { key: 'results', label: 'Results Checker Banner' },
+                { key: 'pinShop', label: 'PIN Shop Banner' },
+                { key: 'marketplace', label: 'School Store Banner' },
+              ] as const).map((item) => (
+                <ImageField
+                  key={item.key}
+                  label={item.label}
+                  value={draft.banners[item.key]}
+                  onChange={(url) => updateSection('banners', { [item.key]: url })}
+                  folder="banners"
+                  help="Wide landscape photo works best."
+                />
+              ))}
+            </div>
+          </AdminCard>
         )}
 
         {activeTab === 'json' && (

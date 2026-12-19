@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+const url = __SUPABASE_URL__.trim();
+const anonKey = __SUPABASE_ANON_KEY__.trim();
 
 export const isSupabaseConfigured = Boolean(url && anonKey && /^https?:\/\//.test(url));
 

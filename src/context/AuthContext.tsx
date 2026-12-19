@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(
     async (authUser: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }): Promise<AuthUser> => {
       if (!supabase) {
-        throw new Error('Authentication service is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+        throw new Error('Authentication service is not configured. Add FAZAD_SUPABASE_URL and FAZAD_SUPABASE_ANON_KEY.');
       }
       const { data, error } = await supabase
         .from('profiles')

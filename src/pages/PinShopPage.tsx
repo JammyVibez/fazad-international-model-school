@@ -73,12 +73,12 @@ export function PinShopPage() {
       <Seo
         title="PIN Shop"
         description="Request an admission or result PIN for FAZAD International Model School. Pay at the school office and receive your PIN."
-        image="/images/classroom.webp"
+        image={content.banners.pinShop || '/images/classroom.webp'}
       />
       <PageHero
         title="PIN Shop"
         subtitle="Request a secure admission or result PIN. The school office confirms payment and issues your PIN."
-        image="/images/classroom.webp"
+        image={content.banners.pinShop || '/images/classroom.webp'}
         crumb="PIN Shop"
       />
 

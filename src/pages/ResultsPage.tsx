@@ -8,6 +8,7 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { Seo } from '../components/Seo';
 import { Spinner } from '../components/Spinner';
+import { useSiteData } from '../context/DataContext';
 import { checkResultWithPin, validateResultPin } from '../lib/schoolApi';
 import { buildReportCard, type ReportCardData } from '../lib/results';
 import { getErrorMessage } from '../lib/utils';
@@ -16,6 +17,7 @@ const SESSIONS = ['2026/2027', '2025/2026'];
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
 
 export function ResultsPage() {
+  const { content } = useSiteData();
   const [pin, setPin] = useState('');
   const [unlockedPin, setUnlockedPin] = useState('');
   const [pinChecking, setPinChecking] = useState(false);
@@ -92,12 +94,12 @@ export function ResultsPage() {
       <Seo
         title="Results Checker"
         description="Check and print FAZAD International Model School termly results with a valid result PIN and admission number."
-        image="/images/senior.webp"
+        image={content.banners.results || '/images/senior.webp'}
       />
       <PageHero
         title="Results Checker"
         subtitle="View and print an official termly report card with a valid result PIN and the student admission number."
-        image="/images/senior.webp"
+        image={content.banners.results || '/images/senior.webp'}
         crumb="Results Checker"
       />
 

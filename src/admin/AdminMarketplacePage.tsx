@@ -20,7 +20,7 @@ import {
   type StoreOrder,
   type StoreOrderStatus,
 } from '../types';
-import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader, AdminTabs, ConfirmDialog } from './AdminUi';
+import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader, AdminTabs, ConfirmDialog, ImageField } from './AdminUi';
 
 type Tab = 'products' | 'orders';
 
@@ -323,9 +323,16 @@ export function AdminMarketplacePage() {
                     <AdminField label="Stock Quantity" htmlFor="product-stock">
                       <input id="product-stock" type="number" min={0} value={form.stock} onChange={(event) => setForm((c) => ({ ...c, stock: event.target.value }))} required />
                     </AdminField>
-                    <AdminField label="Image URL (optional)" hint="Leave blank to show a category icon." htmlFor="product-image">
-                      <input id="product-image" type="url" value={form.image_url} onChange={(event) => setForm((c) => ({ ...c, image_url: event.target.value }))} placeholder="/images/… or https://…" />
-                    </AdminField>
+                    <div className="admin-field--full">
+                      <ImageField
+                        label="Product Image (optional)"
+                        value={form.image_url}
+                        onChange={(url) => setForm((c) => ({ ...c, image_url: url }))}
+                        folder="store"
+                        maxWidth={1000}
+                        help="Upload a photo of the item or paste an image URL. Leave blank to show a category icon."
+                      />
+                    </div>
                     <AdminField label="Description" htmlFor="product-description" className="admin-field--full">
                       <textarea id="product-description" rows={3} value={form.description} onChange={(event) => setForm((c) => ({ ...c, description: event.target.value }))} required />
                     </AdminField>

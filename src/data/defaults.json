@@ -310,7 +310,21 @@
       { "title": "Sports & Recreation", "description": "Open grounds and organised games that build fitness, teamwork and healthy competition." },
       { "title": "Safe & Caring Campus", "description": "A clean, supervised environment where children feel secure and valued." }
     ],
-    "facilitiesImage": "/images/campus.webp"
+    "facilitiesImage": "/images/campus.webp",
+    "philosophyImage": "/images/classroom.webp"
+  },
+  "banners": {
+    "about": "/images/campus.webp",
+    "academics": "/images/library.webp",
+    "admissions": "/images/primary.webp",
+    "gallery": "/images/culture.webp",
+    "news": "/images/library.webp",
+    "contact": "/images/classroom.webp",
+    "noticeboard": "/images/campus.webp",
+    "elearning": "/images/library.webp",
+    "results": "/images/senior.webp",
+    "pinShop": "/images/classroom.webp",
+    "marketplace": "/images/campus.webp"
   },
   "footer": {
     "copyright": "© 2026 FAZAD International Model School. All Rights Reserved."
