@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Award,
   BarChart3,
   BellRing,
   BookOpen,
@@ -47,6 +48,7 @@ const NAV_ITEMS = [
   { to: '/admin/teachers', label: 'Teachers', Icon: BookOpen, end: false, adminOnly: true },
   { to: '/admin/results', label: 'Results', Icon: ClipboardCheck, end: false, adminOnly: true },
   { to: '/admin/exams', label: 'Online Exams', Icon: BookOpenCheck, end: false, adminOnly: false },
+  { to: '/admin/waec', label: 'WAEC & BECE', Icon: Award, end: false, adminOnly: true },
   { to: '/admin/fees', label: 'Fees & Receipts', Icon: Receipt, end: false, adminOnly: true },
   { to: '/admin/id-cards', label: 'ID Cards', Icon: CreditCard, end: false, adminOnly: true },
   { to: '/admin/pins', label: 'PIN Codes', Icon: KeyRound, end: false, adminOnly: true },
@@ -69,6 +71,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/inbox': 'Internal Mail',
   '/admin/results': 'Results',
   '/admin/exams': 'Online Exams',
+  '/admin/waec': 'WAEC & BECE',
   '/admin/fees': 'Fees & Receipts',
   '/admin/pins': 'PIN Codes',
   '/admin/marketplace': 'School Store',

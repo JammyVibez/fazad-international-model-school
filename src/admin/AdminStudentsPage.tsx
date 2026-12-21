@@ -12,8 +12,10 @@ import {
   GraduationCap,
   KeyRound,
   Mail,
+  CheckSquare,
   Phone,
   Plus,
+  Printer,
   RefreshCw,
   Save,
   Search,
@@ -24,6 +26,12 @@ import {
   X,
 } from 'lucide-react';
 import { Alert } from '../components/Alert';
+import {
+  AdmissionFormDoc,
+  AdmissionLetterDoc,
+  DocumentPrintModal,
+  ResumptionChecklistDoc,
+} from '../components/SchoolDocuments';
 import { Spinner } from '../components/Spinner';
 import { createAccount, generatePortalPassword } from '../lib/api';
 import {
@@ -127,6 +135,12 @@ export function AdminStudentsPage() {
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<StudentRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Printable student documents
+  const [docPrint, setDocPrint] = useState<{
+    mode: 'form' | 'letter' | 'resumption';
+    student: StudentRecord;
+  } | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -579,6 +593,15 @@ export function AdminStudentsPage() {
                           <button
                             type="button"
                             className="admin-icon-btn"
+                            onClick={() => setDocPrint({ mode: 'letter', student: row })}
+                            title="Print admission letter"
+                            aria-label={`Print admission letter for ${row.full_name}`}
+                          >
+                            <Printer size={15} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-icon-btn"
                             onClick={() => openEdit(row)}
                             title="Edit student"
                             aria-label={`Edit ${row.full_name}`}
@@ -677,7 +700,7 @@ export function AdminStudentsPage() {
                   </div>
                 </div>
 
-                <div className="enquiry-contact-row">
+                <div className="enquiry-contact-row" style={{ flexWrap: 'wrap', gap: 8 }}>
                   {viewing.phone && (
                     <a href={`tel:${phoneToTel(viewing.phone)}`} className="btn btn--outline-navy btn--sm">
                       <Phone size={15} aria-hidden="true" /> {viewing.phone}
@@ -688,6 +711,33 @@ export function AdminStudentsPage() {
                       <Mail size={15} aria-hidden="true" /> {viewing.email}
                     </a>
                   )}
+                </div>
+
+                <div className="enquiry-notes" style={{ marginTop: 14 }}>
+                  <span>Official Printable Documents</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                    <button
+                      type="button"
+                      className="btn btn--navy btn--sm"
+                      onClick={() => setDocPrint({ mode: 'letter', student: viewing })}
+                    >
+                      <Printer size={14} aria-hidden="true" /> Admission Letter
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--outline-navy btn--sm"
+                      onClick={() => setDocPrint({ mode: 'form', student: viewing })}
+                    >
+                      <FileText size={14} aria-hidden="true" /> Admission Form
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--gold btn--sm"
+                      onClick={() => setDocPrint({ mode: 'resumption', student: viewing })}
+                    >
+                      <CheckSquare size={14} aria-hidden="true" /> Resumption Items
+                    </button>
+                  </div>
                 </div>
 
                 <div className="enquiry-notes" style={{ marginTop: 16 }}>
@@ -1078,6 +1128,29 @@ export function AdminStudentsPage() {
         onConfirm={() => void handleDelete()}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {docPrint && (
+        <DocumentPrintModal
+          title={
+            docPrint.mode === 'letter'
+              ? `Admission Letter — ${docPrint.student.full_name}`
+              : docPrint.mode === 'form'
+                ? `Admission Form — ${docPrint.student.full_name}`
+                : `Resumption Items — ${docPrint.student.class_level}`
+          }
+          onClose={() => setDocPrint(null)}
+        >
+          {docPrint.mode === 'letter' && <AdmissionLetterDoc student={docPrint.student} />}
+          {docPrint.mode === 'form' && <AdmissionFormDoc student={docPrint.student} />}
+          {docPrint.mode === 'resumption' && (
+            <ResumptionChecklistDoc
+              classLevel={docPrint.student.class_level}
+              studentName={docPrint.student.full_name}
+            />
+          )}
+        </DocumentPrintModal>
+      )}
     </>
   );
 }
+

@@ -33,8 +33,18 @@ import type {
   StudentRecord,
   StudentStatus,
   StudentSummary,
+  StaffApplication,
+  StaffApplicationPayload,
+  StaffApplicationStatus,
+  StaffUniformPayment,
+  StaffWorkshopCompletion,
   TeacherRecord,
   TeacherStatus,
+  UniformPaymentMethod,
+  WaecRegistration,
+  WaecRegistrationPayload,
+  WaecStatus,
+  WaecStatusLookup,
 } from '../types';
 import { mapRole } from './roles';
 import { supabase } from './supabase';
@@ -710,13 +720,36 @@ export async function deleteStudentRecord(id: string): Promise<void> {
   if (error) throw new Error(`Could not delete student: ${error.message}`);
 }
 
+function normalizeTeacher(row: Record<string, unknown>): TeacherRecord {
+  return {
+    ...(row as unknown as TeacherRecord),
+    career_level: Number(row.career_level ?? 2) || 2,
+    career_step: Number(row.career_step ?? 1) || 1,
+    appraisal_score: Number(row.appraisal_score ?? 0) || 0,
+    duty_allowance: Number(row.duty_allowance ?? 0) || 0,
+    uniform_fee_amount: Number(row.uniform_fee_amount ?? 15000),
+    uniform_paid_amount: Number(row.uniform_paid_amount ?? 0),
+    uniform_deduction_monthly: Number(row.uniform_deduction_monthly ?? 5000),
+    uniform_status: (row.uniform_status as TeacherRecord['uniform_status']) || 'pending',
+    workshop_completed: Boolean(row.workshop_completed),
+    workshop_score: Number(row.workshop_score ?? 0) || 0,
+  };
+}
+
 export async function fetchTeachers(): Promise<TeacherRecord[]> {
   const { data, error } = await requireDb()
     .from('teachers')
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw new Error(`Could not load teachers: ${error.message}`);
-  return (data ?? []) as TeacherRecord[];
+  return (data ?? []).map((row) => normalizeTeacher(row as Record<string, unknown>));
+}
+
+export async function fetchMyTeacherProfile(): Promise<TeacherRecord | null> {
+  const { data, error } = await requireDb().rpc('get_my_teacher_profile');
+  if (error) throw new Error(error.message || 'Could not load your staff profile.');
+  if (!data || !(data as Record<string, unknown>).id) return null;
+  return normalizeTeacher(data as Record<string, unknown>);
 }
 
 export async function createTeacherRecord(params: {
@@ -738,7 +771,7 @@ export async function createTeacherRecord(params: {
     p_staff_id: params.staff_id?.trim().toUpperCase() ?? '',
   });
   if (error) throw new Error(error.message || 'Could not add teacher.');
-  return data as TeacherRecord;
+  return normalizeTeacher(data as Record<string, unknown>);
 }
 
 export async function updateTeacherRecord(
@@ -752,6 +785,25 @@ export async function updateTeacherRecord(
     qualification: string;
     status: TeacherStatus;
     profile_id: string | null;
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    employment_date: string;
+    home_address: string;
+    date_of_birth: string | null;
+    gender: string;
+    next_of_kin: string;
+    referee_name: string;
+    referee_phone: string;
+    career_level: number;
+    career_step: number;
+    trcn_number: string;
+    trcn_registered: boolean;
+    appraisal_score: number;
+    duty_post: string;
+    duty_allowance: number;
+    uniform_fee_amount: number;
+    uniform_deduction_monthly: number;
   }>,
 ): Promise<TeacherRecord> {
   const { data, error } = await requireDb()
@@ -761,7 +813,7 @@ export async function updateTeacherRecord(
     .select()
     .single();
   if (error) throw new Error(`Could not update teacher: ${error.message}`);
-  return data as TeacherRecord;
+  return normalizeTeacher(data as Record<string, unknown>);
 }
 
 export async function deleteTeacherRecord(id: string): Promise<void> {
@@ -1000,4 +1052,180 @@ export async function fetchExamAttempts(): Promise<ExamAttemptRecord[]> {
   return (data ?? []) as ExamAttemptRecord[];
 }
 
+// ---------------------------------------------------------------------------
+// WAEC SSCE & BECE Registration
+// ---------------------------------------------------------------------------
 
+export async function submitWaecRegistration(
+  payload: WaecRegistrationPayload,
+): Promise<{ id: string; reference: string; exam_type: string; student_name: string; status: string }> {
+  const { data, error } = await requireDb().rpc('submit_waec_registration', { p_payload: payload });
+  if (error) throw new Error(error.message || 'Could not submit examination registration.');
+  return data as { id: string; reference: string; exam_type: string; student_name: string; status: string };
+}
+
+export async function lookupWaecStatus(reference: string, phone: string): Promise<WaecStatusLookup> {
+  const { data, error } = await requireDb().rpc('lookup_waec_status', {
+    p_reference: reference.trim().toUpperCase(),
+    p_phone: phone.trim(),
+  });
+  if (error) throw new Error(error.message || 'Could not find a matching WAEC / BECE registration.');
+  return data as WaecStatusLookup;
+}
+
+export async function fetchWaecRegistrations(): Promise<WaecRegistration[]> {
+  const { data, error } = await requireDb()
+    .from('waec_registrations')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load WAEC/BECE registrations: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    ...row,
+    subjects: Array.isArray(row.subjects) ? row.subjects : [],
+  })) as WaecRegistration[];
+}
+
+export async function updateWaecRegistrationStatus(
+  id: string,
+  status: WaecStatus,
+  adminNote: string,
+): Promise<WaecRegistration> {
+  const { data, error } = await requireDb()
+    .from('waec_registrations')
+    .update({ status, admin_note: adminNote.trim() })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(`Could not update registration: ${error.message}`);
+  return { ...data, subjects: Array.isArray(data.subjects) ? data.subjects : [] } as WaecRegistration;
+}
+
+export async function deleteWaecRegistration(id: string): Promise<void> {
+  const { error } = await requireDb().from('waec_registrations').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete registration: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Staff Employment Applications, Uniform Auto-Payments & Career Workshop
+// ---------------------------------------------------------------------------
+
+export async function submitStaffApplication(
+  payload: StaffApplicationPayload,
+): Promise<{ id: string; reference: string }> {
+  const { data, error } = await requireDb().rpc('submit_staff_application', { p_payload: payload });
+  if (error) throw new Error(error.message || 'Could not submit employment application.');
+  return data as { id: string; reference: string };
+}
+
+export async function fetchStaffApplications(): Promise<StaffApplication[]> {
+  const { data, error } = await requireDb()
+    .from('staff_applications')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load staff applications: ${error.message}`);
+  return (data ?? []) as StaffApplication[];
+}
+
+export async function updateStaffApplicationStatus(
+  id: string,
+  status: StaffApplicationStatus,
+  adminNote?: string,
+): Promise<void> {
+  const patch: Record<string, unknown> = { status };
+  if (typeof adminNote === 'string') patch.admin_note = adminNote.trim();
+  const { error } = await requireDb().from('staff_applications').update(patch).eq('id', id);
+  if (error) throw new Error(`Could not update application: ${error.message}`);
+}
+
+export async function deleteStaffApplication(id: string): Promise<void> {
+  const { error } = await requireDb().from('staff_applications').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete application: ${error.message}`);
+}
+
+export async function appointStaffApplication(params: {
+  applicationId: string;
+  careerLevel: number;
+  careerStep: number;
+  dutyPost: string;
+  dutyAllowance: number;
+  uniformFee: number;
+  classLevel?: string;
+}): Promise<{ teacher: TeacherRecord; already_appointed: boolean }> {
+  const { data, error } = await requireDb().rpc('admin_appoint_staff_application', {
+    p_application_id: params.applicationId,
+    p_career_level: params.careerLevel,
+    p_career_step: params.careerStep,
+    p_duty_post: params.dutyPost,
+    p_duty_allowance: params.dutyAllowance,
+    p_uniform_fee: params.uniformFee,
+    p_class_level: params.classLevel ?? '',
+  });
+  if (error) throw new Error(error.message || 'Could not appoint staff member.');
+  const res = data as { teacher: Record<string, unknown>; already_appointed: boolean };
+  return { teacher: normalizeTeacher(res.teacher), already_appointed: Boolean(res.already_appointed) };
+}
+
+export async function fetchUniformPayments(teacherId?: string): Promise<StaffUniformPayment[]> {
+  const db = requireDb();
+  let query = db.from('staff_uniform_payments').select('*').order('created_at', { ascending: false });
+  if (teacherId) query = query.eq('teacher_id', teacherId);
+  const { data, error } = await query;
+  if (error) throw new Error(`Could not load uniform payment ledger: ${error.message}`);
+  return (data ?? []).map((row) => ({ ...row, amount: Number(row.amount ?? 0) })) as StaffUniformPayment[];
+}
+
+export async function recordUniformDeduction(params: {
+  teacherId: string;
+  amount?: number;
+  method?: UniformPaymentMethod;
+  periodLabel?: string;
+  note?: string;
+}): Promise<{ payment: StaffUniformPayment; teacher: TeacherRecord }> {
+  const { data, error } = await requireDb().rpc('admin_record_uniform_deduction', {
+    p_teacher_id: params.teacherId,
+    p_amount: params.amount && params.amount > 0 ? params.amount : null,
+    p_method: params.method ?? 'auto_salary_deduction',
+    p_period_label: params.periodLabel ?? '',
+    p_note: params.note ?? '',
+  });
+  if (error) throw new Error(error.message || 'Could not record uniform deduction.');
+  const res = data as { payment: Record<string, unknown>; teacher: Record<string, unknown> };
+  return {
+    payment: { ...(res.payment as unknown as StaffUniformPayment), amount: Number(res.payment.amount ?? 0) },
+    teacher: normalizeTeacher(res.teacher),
+  };
+}
+
+export async function fetchWorkshopCompletions(teacherId?: string): Promise<StaffWorkshopCompletion[]> {
+  const db = requireDb();
+  let query = db.from('staff_workshop_completions').select('*').order('completed_at', { ascending: false });
+  if (teacherId) query = query.eq('teacher_id', teacherId);
+  const { data, error } = await query;
+  if (error) throw new Error(`Could not load workshop records: ${error.message}`);
+  return (data ?? []).map((row) => ({ ...row, score: Number(row.score ?? 0) })) as StaffWorkshopCompletion[];
+}
+
+export async function completeStaffWorkshop(
+  score: number,
+  modulesCompleted = 6,
+): Promise<{ completion: StaffWorkshopCompletion; teacher: TeacherRecord; passed: boolean }> {
+  const { data, error } = await requireDb().rpc('complete_staff_workshop', {
+    p_score: score,
+    p_modules_completed: modulesCompleted,
+  });
+  if (error) throw new Error(error.message || 'Could not save workshop completion.');
+  const res = data as { completion: Record<string, unknown>; teacher: Record<string, unknown>; passed: boolean };
+  return {
+    completion: { ...(res.completion as unknown as StaffWorkshopCompletion), score: Number(res.completion.score ?? 0) },
+    teacher: normalizeTeacher(res.teacher),
+    passed: Boolean(res.passed),
+  };
+}
+
+export async function promoteTeacherStep(teacherId: string): Promise<TeacherRecord> {
+  const { data, error } = await requireDb().rpc('admin_promote_teacher_step', {
+    p_teacher_id: teacherId,
+  });
+  if (error) throw new Error(error.message || 'Could not grant step increment.');
+  return normalizeTeacher(data as Record<string, unknown>);
+}

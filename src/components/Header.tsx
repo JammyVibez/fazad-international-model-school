@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, ClipboardCheck, KeyRound, LogIn, MapPin, Menu, MessageCircle, Phone, Receipt, Store, X } from 'lucide-react';
+import { ArrowRight, Award, BellRing, BookOpen, Briefcase, ChevronDown, ClipboardCheck, FileText, KeyRound, LogIn, MapPin, Menu, MessageCircle, Phone, Receipt, Store, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteData } from '../context/DataContext';
 import { homeForRole } from '../lib/roles';
@@ -19,6 +19,9 @@ const NAV_ITEMS = [
 ];
 
 const SERVICE_LINKS = [
+  { label: 'Student Documents', to: '/student-documents', description: 'Admission form, letter & resumption items checklist', Icon: FileText },
+  { label: 'WAEC & BECE Form', to: '/exam-registration', description: 'Register online for SSCE (SS 3) and BECE (JSS 3)', Icon: Award },
+  { label: 'Staff Hub & Careers', to: '/staff-hub', description: 'Employment form & 7-level teacher career framework', Icon: Briefcase },
   { label: 'Fees & Receipts', to: '/fees', description: 'School, report card, software & sportswear fees', Icon: Receipt },
   { label: 'Online Exam', to: '/exam', description: 'Timed 5-subject exam with instant report card', Icon: ClipboardCheck },
   { label: 'Results Checker', to: '/results', description: 'Check and print a termly report card', Icon: Award },

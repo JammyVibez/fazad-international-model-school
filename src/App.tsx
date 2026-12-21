@@ -36,6 +36,15 @@ const ComplaintsPage = lazy(() =>
 const OnlineExamPage = lazy(() =>
   import('./pages/OnlineExamPage').then((module) => ({ default: module.OnlineExamPage })),
 );
+const ExamRegistrationPage = lazy(() =>
+  import('./pages/ExamRegistrationPage').then((module) => ({ default: module.ExamRegistrationPage })),
+);
+const StudentDocumentsPage = lazy(() =>
+  import('./pages/StudentDocumentsPage').then((module) => ({ default: module.StudentDocumentsPage })),
+);
+const StaffApplicationPage = lazy(() =>
+  import('./pages/StaffApplicationPage').then((module) => ({ default: module.StaffApplicationPage })),
+);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
 const AdminLoginPage = lazy(() =>
@@ -114,6 +123,15 @@ const PortalIdCardsPage = lazy(() =>
 const PortalMessagesPage = lazy(() =>
   import('./portal/PortalMessagesPage').then((module) => ({ default: module.PortalMessagesPage })),
 );
+const PortalCareerPage = lazy(() =>
+  import('./portal/PortalCareerPage').then((module) => ({ default: module.PortalCareerPage })),
+);
+const PortalWorkshopPage = lazy(() =>
+  import('./portal/PortalWorkshopPage').then((module) => ({ default: module.PortalWorkshopPage })),
+);
+const AdminWaecPage = lazy(() =>
+  import('./admin/AdminWaecPage').then((module) => ({ default: module.AdminWaecPage })),
+);
 
 export default function App() {
   return (
@@ -135,6 +153,9 @@ export default function App() {
                 <Route path="/elearning" element={<ElearningPage />} />
                 <Route path="/results" element={<ResultsPage />} />
                 <Route path="/exam" element={<OnlineExamPage />} />
+                <Route path="/exam-registration" element={<ExamRegistrationPage />} />
+                <Route path="/student-documents" element={<StudentDocumentsPage />} />
+                <Route path="/staff-hub" element={<StaffApplicationPage />} />
                 <Route path="/fees" element={<FeesPage />} />
                 <Route path="/complaints" element={<ComplaintsPage />} />
                 <Route path="/pin-shop" element={<PinShopPage />} />
@@ -160,6 +181,9 @@ export default function App() {
                 <Route path="assignments" element={<PortalAssignmentsPage />} />
                 <Route path="id-cards" element={<PortalIdCardsPage />} />
                 <Route path="messages" element={<PortalMessagesPage />} />
+                <Route path="documents" element={<StudentDocumentsPage embedded />} />
+                <Route path="career" element={<PortalCareerPage />} />
+                <Route path="workshop" element={<PortalWorkshopPage />} />
                 <Route path="*" element={<Navigate to="/portal" replace />} />
               </Route>
 
@@ -216,6 +240,14 @@ export default function App() {
                   element={
                     <RequireAuth>
                       <AdminExamsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="waec"
+                  element={
+                    <RequireAuth adminOnly>
+                      <AdminWaecPage />
                     </RequireAuth>
                   }
                 />

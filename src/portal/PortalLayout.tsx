@@ -1,11 +1,14 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Award,
   BookOpenCheck,
   CalendarCheck,
   ClipboardCheck,
   CreditCard,
   ExternalLink,
+  FileText,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -22,6 +25,8 @@ import { cn, getErrorMessage, initials } from '../lib/utils';
 
 const TEACHER_NAV = [
   { to: '/portal', label: 'Dashboard', Icon: LayoutDashboard, end: true },
+  { to: '/portal/career', label: 'My Career & Letter', Icon: GraduationCap, end: false },
+  { to: '/portal/workshop', label: 'Staff Workshop', Icon: Award, end: false },
   { to: '/portal/attendance', label: 'Class Attendance', Icon: CalendarCheck, end: false },
   { to: '/portal/results', label: 'Class Results', Icon: ClipboardCheck, end: false },
   { to: '/portal/assignments', label: 'Assignments', Icon: BookOpenCheck, end: false },
@@ -31,6 +36,8 @@ const TEACHER_NAV = [
 
 const STUDENT_NAV = [
   { to: '/portal', label: 'Dashboard', Icon: LayoutDashboard, end: true },
+  { to: '/portal/documents', label: 'Forms & Resumption', Icon: FileText, end: false },
+  { to: '/exam-registration', label: 'WAEC / BECE Form', Icon: Award, end: false },
   { to: '/portal/results', label: 'My Results', Icon: ClipboardCheck, end: false },
   { to: '/portal/attendance', label: 'My Attendance', Icon: CalendarCheck, end: false },
   { to: '/portal/assignments', label: 'Assignments', Icon: BookOpenCheck, end: false },
@@ -42,6 +49,9 @@ const STUDENT_NAV = [
 
 const PAGE_TITLES: Record<string, string> = {
   '/portal': 'Dashboard',
+  '/portal/career': 'My Career Profile',
+  '/portal/workshop': 'Staff Workshop',
+  '/portal/documents': 'Forms & Resumption Pack',
   '/portal/attendance': 'Attendance',
   '/portal/results': 'Results',
   '/portal/assignments': 'Assignments',

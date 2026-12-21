@@ -517,6 +517,8 @@ export interface StudentRecord {
 export type TeacherStatus = 'active' | 'on_leave' | 'inactive';
 export const TEACHER_STATUSES: TeacherStatus[] = ['active', 'on_leave', 'inactive'];
 
+export type TeacherUniformStatus = 'pending' | 'partial' | 'paid';
+
 export interface TeacherRecord {
   id: string;
   staff_id: string;
@@ -528,6 +530,31 @@ export interface TeacherRecord {
   qualification: string;
   profile_id: string | null;
   status: TeacherStatus;
+  bank_name?: string;
+  account_name?: string;
+  account_number?: string;
+  employment_date?: string;
+  home_address?: string;
+  date_of_birth?: string | null;
+  gender?: string;
+  next_of_kin?: string;
+  referee_name?: string;
+  referee_phone?: string;
+  career_level: number;
+  career_step: number;
+  trcn_number?: string;
+  trcn_registered?: boolean;
+  appraisal_score: number;
+  duty_post?: string;
+  duty_allowance: number;
+  uniform_fee_amount: number;
+  uniform_paid_amount: number;
+  uniform_deduction_monthly: number;
+  uniform_status: TeacherUniformStatus;
+  workshop_completed: boolean;
+  workshop_completed_at?: string | null;
+  workshop_score: number;
+  last_increment_at?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -763,4 +790,146 @@ export interface ExamAttemptRecord {
   created_at: string;
 }
 
+// ---------------------------------------------------------------------------
+// WAEC SSCE & BECE Registration
+// ---------------------------------------------------------------------------
 
+export type WaecExamType = 'SSCE' | 'BECE';
+export type WaecStatus = 'pending' | 'approved' | 'submitted_to_board' | 'rejected';
+export const WAEC_STATUSES: WaecStatus[] = ['pending', 'approved', 'submitted_to_board', 'rejected'];
+
+export interface WaecRegistration {
+  id: string;
+  reference: string;
+  exam_type: WaecExamType;
+  student_name: string;
+  admission_number: string;
+  class_level: string;
+  exam_session: string;
+  date_of_birth: string;
+  gender: string;
+  phone: string;
+  email: string;
+  state_of_origin: string;
+  lga: string;
+  parent_name: string;
+  parent_phone: string;
+  passport_path: string;
+  passport_url: string;
+  subjects: string[];
+  status: WaecStatus;
+  admin_note: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface WaecRegistrationPayload {
+  exam_type: WaecExamType;
+  student_name: string;
+  admission_number?: string;
+  class_level: string;
+  exam_session: string;
+  date_of_birth: string;
+  gender: 'Male' | 'Female';
+  phone: string;
+  email?: string;
+  state_of_origin?: string;
+  lga?: string;
+  parent_name: string;
+  parent_phone: string;
+  passport_path: string;
+  passport_url?: string;
+  subjects: string[];
+}
+
+export interface WaecStatusLookup {
+  reference: string;
+  exam_type: WaecExamType;
+  student_name: string;
+  admission_number: string;
+  class_level: string;
+  exam_session: string;
+  subjects: string[];
+  status: WaecStatus;
+  admin_note: string;
+  passport_url: string;
+  created_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Staff Employment Applications, Uniform Payments & Workshop Completions
+// ---------------------------------------------------------------------------
+
+export type StaffApplicationStatus = 'new' | 'shortlisted' | 'appointed' | 'rejected';
+export const STAFF_APPLICATION_STATUSES: StaffApplicationStatus[] = ['new', 'shortlisted', 'appointed', 'rejected'];
+
+export interface StaffApplication {
+  id: string;
+  reference: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  home_address: string;
+  date_of_birth: string | null;
+  gender: string;
+  qualification: string;
+  subject_specialty: string;
+  preferred_level: number;
+  years_experience: number;
+  trcn_registered: boolean;
+  trcn_number: string;
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  next_of_kin: string;
+  referee_name: string;
+  referee_phone: string;
+  status: StaffApplicationStatus;
+  teacher_id: string | null;
+  admin_note: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface StaffApplicationPayload {
+  full_name: string;
+  email: string;
+  phone: string;
+  home_address?: string;
+  date_of_birth?: string;
+  gender?: string;
+  qualification: string;
+  subject_specialty?: string;
+  preferred_level: number;
+  years_experience: number;
+  trcn_registered: boolean;
+  trcn_number?: string;
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  next_of_kin?: string;
+  referee_name?: string;
+  referee_phone?: string;
+}
+
+export type UniformPaymentMethod = 'auto_salary_deduction' | 'bank_transfer' | 'cash';
+
+export interface StaffUniformPayment {
+  id: string;
+  teacher_id: string;
+  amount: number;
+  method: UniformPaymentMethod;
+  period_label: string;
+  note: string;
+  created_at: string;
+}
+
+export interface StaffWorkshopCompletion {
+  id: string;
+  teacher_id: string;
+  profile_id: string | null;
+  score: number;
+  passed: boolean;
+  modules_completed: number;
+  completed_at: string;
+}
