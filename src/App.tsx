@@ -30,6 +30,12 @@ const MarketplacePage = lazy(() =>
   import('./pages/MarketplacePage').then((module) => ({ default: module.MarketplacePage })),
 );
 const FeesPage = lazy(() => import('./pages/FeesPage').then((module) => ({ default: module.FeesPage })));
+const ComplaintsPage = lazy(() =>
+  import('./pages/ComplaintsPage').then((module) => ({ default: module.ComplaintsPage })),
+);
+const OnlineExamPage = lazy(() =>
+  import('./pages/OnlineExamPage').then((module) => ({ default: module.OnlineExamPage })),
+);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
 const AdminLoginPage = lazy(() =>
@@ -72,6 +78,9 @@ const AdminResultsPage = lazy(() =>
 );
 const AdminFeesPage = lazy(() =>
   import('./admin/AdminFeesPage').then((module) => ({ default: module.AdminFeesPage })),
+);
+const AdminExamsPage = lazy(() =>
+  import('./admin/AdminExamsPage').then((module) => ({ default: module.AdminExamsPage })),
 );
 const AdminPinsPage = lazy(() => import('./admin/AdminPinsPage').then((module) => ({ default: module.AdminPinsPage })));
 const AdminMarketplacePage = lazy(() =>
@@ -125,7 +134,9 @@ export default function App() {
                 <Route path="/noticeboard" element={<NoticeboardPage />} />
                 <Route path="/elearning" element={<ElearningPage />} />
                 <Route path="/results" element={<ResultsPage />} />
+                <Route path="/exam" element={<OnlineExamPage />} />
                 <Route path="/fees" element={<FeesPage />} />
+                <Route path="/complaints" element={<ComplaintsPage />} />
                 <Route path="/pin-shop" element={<PinShopPage />} />
                 <Route path="/marketplace" element={<MarketplacePage />} />
                 <Route path="/contact" element={<ContactPage />} />
@@ -197,6 +208,14 @@ export default function App() {
                   element={
                     <RequireAuth adminOnly>
                       <AdminFeesPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="exams"
+                  element={
+                    <RequireAuth>
+                      <AdminExamsPage />
                     </RequireAuth>
                   }
                 />

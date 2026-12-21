@@ -775,7 +775,7 @@ export function AdminTeachersPage() {
                   onClick={() =>
                     void copyText(
                       [
-                        `FAZAD International Model School — Teacher Portal`,
+                        `FAZAD INTERNATIONAL MODEL SCHOOL — Teacher Portal`,
                         `Teacher: ${credentials.fullName}`,
                         `Staff ID: ${credentials.staffId}`,
                         credentials.classLevel ? `Class: ${credentials.classLevel}` : '',

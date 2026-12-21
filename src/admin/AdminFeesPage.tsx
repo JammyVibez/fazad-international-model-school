@@ -201,6 +201,9 @@ export function AdminFeesPage() {
       digitalTotal: verified
         .filter((p) => p.fee_type === 'report_card_fee' || p.fee_type === 'software_fee')
         .reduce((sum, p) => sum + p.amount_paid, 0),
+      sportswearTotal: verified
+        .filter((p) => p.fee_type === 'sportswear_fee')
+        .reduce((sum, p) => sum + p.amount_paid, 0),
     };
   }, [payments]);
 
@@ -366,7 +369,7 @@ export function AdminFeesPage() {
     <>
       <AdminPageHeader
         title="Fees & Receipts"
-        description="Verify uploaded School Fee, Report Card Fee, and Software Fee receipts and manage fee amounts in real time."
+        description="Verify uploaded School Fee, Report Card Fee, Software Fee, and Sportswear Fee receipts and manage fee amounts in real time."
         actions={
           tab === 'schedule' ? (
             <button type="button" className="btn btn--gold btn--sm" onClick={openAddItem}>
@@ -443,6 +446,10 @@ export function AdminFeesPage() {
             <div className="admin-stat-card">
               <span>Report Card &amp; Software</span>
               <strong>{formatNaira(stats.digitalTotal)}</strong>
+            </div>
+            <div className="admin-stat-card">
+              <span>Sportswear Fees</span>
+              <strong>{formatNaira(stats.sportswearTotal)}</strong>
             </div>
           </div>
 
@@ -683,7 +690,7 @@ export function AdminFeesPage() {
                   id="bank-account-name"
                   value={settings.account_name}
                   onChange={(e) => setSettings((s) => ({ ...s, account_name: e.target.value }))}
-                  placeholder="FAZAD International Model School"
+                  placeholder="FAZAD INTERNATIONAL MODEL SCHOOL"
                 />
               </AdminField>
               <AdminField label="Payment Instructions" htmlFor="bank-instructions" className="admin-field--full">

@@ -3,7 +3,15 @@ import type {
   Assignment,
   AttendanceInput,
   AttendanceRecord,
+  ComplaintPayload,
+  ComplaintRecord,
+  ComplaintStatus,
   DirectMessage,
+  ExamAttemptRecord,
+  ExamAttemptResult,
+  ExamOption,
+  ExamQuestion,
+  ExamSessionData,
   FeeItem,
   FeePayment,
   FeePaymentPayload,
@@ -173,7 +181,13 @@ export async function deleteResult(id: string): Promise<void> {
 }
 
 export interface ResultCheckResponse {
-  student: { admission_number: string; student_name: string; class_level: string };
+  student: {
+    admission_number: string;
+    student_name: string;
+    class_level: string;
+    passport_url?: string;
+    passport_path?: string;
+  };
   session: string;
   term: string;
   rows: ResultRow[];
@@ -408,6 +422,7 @@ export async function fetchStudents(): Promise<StudentSummary[]> {
         student_name: s.full_name,
         class_level: s.class_level,
         passport_path: s.passport_path || undefined,
+        passport_url: s.passport_url || undefined,
       });
     }
   } catch {
@@ -578,9 +593,39 @@ export async function uploadAdmissionDocument(
   return path;
 }
 
+export async function uploadStudentPassport(file: File): Promise<{ path: string; url: string }> {
+  if (!ALLOWED_PASSPORT_TYPES.includes(file.type)) {
+    throw new Error('Passport photo must be a JPG, PNG or WebP image.');
+  }
+  if (file.size > MAX_DOC_BYTES) {
+    throw new Error('Passport photo must be smaller than 5 MB.');
+  }
+  const db = requireDb();
+  const rawExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExt = rawExt.replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const path = `passports/passport-${id}.${safeExt}`;
+  const { error } = await db.storage.from('student-passports').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type,
+  });
+  if (error) {
+    // Fallback cleanly to private admission-documents bucket if student-passports migration isn't applied yet
+    const fallbackPath = await uploadAdmissionDocument(file, 'passport');
+    return { path: fallbackPath, url: '' };
+  }
+  const { data } = db.storage.from('student-passports').getPublicUrl(path);
+  return { path, url: data.publicUrl };
+}
+
 export async function getAdmissionDocumentUrl(path: string, expiresInSeconds = 3600): Promise<string | null> {
   if (!path) return null;
   const db = requireDb();
+  if (path.startsWith('passports/')) {
+    const { data } = db.storage.from('student-passports').getPublicUrl(path);
+    return data.publicUrl || null;
+  }
   const { data, error } = await db.storage.from('admission-documents').createSignedUrl(path, expiresInSeconds);
   if (error || !data?.signedUrl) return null;
   return data.signedUrl;
@@ -855,4 +900,104 @@ export async function deleteFeePayment(id: string): Promise<void> {
   const { error } = await requireDb().from('fee_payments').delete().eq('id', id);
   if (error) throw new Error(`Could not delete payment record: ${error.message}`);
 }
+
+// ---------------------------------------------------------------------------
+// Complaints & WhatsApp escalation
+// ---------------------------------------------------------------------------
+
+export async function submitComplaint(payload: ComplaintPayload): Promise<{ id: string }> {
+  const { data, error } = await requireDb().rpc('submit_complaint', { p_payload: payload });
+  if (error) throw new Error(error.message || 'Could not log complaint.');
+  const res = data as { id?: string } | null;
+  if (!res?.id) throw new Error('Could not log complaint.');
+  return { id: String(res.id) };
+}
+
+export async function fetchComplaints(): Promise<ComplaintRecord[]> {
+  const { data, error } = await requireDb()
+    .from('complaints')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load complaints: ${error.message}`);
+  return (data ?? []) as ComplaintRecord[];
+}
+
+export async function updateComplaintStatus(id: string, status: ComplaintStatus): Promise<void> {
+  const { error } = await requireDb().from('complaints').update({ status }).eq('id', id);
+  if (error) throw new Error(`Could not update complaint: ${error.message}`);
+}
+
+export async function deleteComplaint(id: string): Promise<void> {
+  const { error } = await requireDb().from('complaints').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete complaint: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Online Timed Exam (5 core subjects)
+// ---------------------------------------------------------------------------
+
+export async function fetchExamSession(classLevel = '', perSubject = 5): Promise<ExamSessionData> {
+  const { data, error } = await requireDb().rpc('get_exam_questions', {
+    p_class_level: classLevel.trim(),
+    p_per_subject: perSubject,
+  });
+  if (error) throw new Error(error.message || 'Could not load online exam questions.');
+  return data as ExamSessionData;
+}
+
+export async function submitExamAttempt(payload: {
+  student_name: string;
+  admission_number?: string;
+  class_level: string;
+  session: string;
+  term: string;
+  duration_seconds: number;
+  time_taken_seconds: number;
+  question_ids: string[];
+  answers: Record<string, ExamOption>;
+}): Promise<ExamAttemptResult> {
+  const { data, error } = await requireDb().rpc('submit_exam_attempt', { p_payload: payload });
+  if (error) throw new Error(error.message || 'Could not grade your examination.');
+  return data as ExamAttemptResult;
+}
+
+export async function fetchExamQuestions(): Promise<ExamQuestion[]> {
+  const { data, error } = await requireDb()
+    .from('exam_questions')
+    .select('*')
+    .order('subject', { ascending: true })
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load exam questions: ${error.message}`);
+  return (data ?? []) as ExamQuestion[];
+}
+
+export async function saveExamQuestion(
+  input: Omit<ExamQuestion, 'id' | 'created_at'> & { id?: string },
+): Promise<ExamQuestion> {
+  const db = requireDb();
+  if (input.id) {
+    const { id, ...fields } = input;
+    const { data, error } = await db.from('exam_questions').update(fields).eq('id', id).select().single();
+    if (error) throw new Error(`Could not update exam question: ${error.message}`);
+    return data as ExamQuestion;
+  }
+  const { data, error } = await db.from('exam_questions').insert(input).select().single();
+  if (error) throw new Error(`Could not add exam question: ${error.message}`);
+  return data as ExamQuestion;
+}
+
+export async function deleteExamQuestion(id: string): Promise<void> {
+  const { error } = await requireDb().from('exam_questions').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete exam question: ${error.message}`);
+}
+
+export async function fetchExamAttempts(): Promise<ExamAttemptRecord[]> {
+  const { data, error } = await requireDb()
+    .from('exam_attempts')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load exam attempts: ${error.message}`);
+  return (data ?? []) as ExamAttemptRecord[];
+}
+
 

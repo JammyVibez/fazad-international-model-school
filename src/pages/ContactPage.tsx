@@ -93,7 +93,7 @@ export function ContactPage() {
     <>
       <Seo
         title="Contact Us"
-        description="Contact FAZAD International Model School at Sanaje/Tunga-Makama, Tafa LGA, Niger State. Call 08086511682, 07084779894 or 09077615013, or send us a message."
+        description="Contact FAZAD INTERNATIONAL MODEL SCHOOL at Sanaje/Tunga-Makama, Tafa LGA, Niger State. Call 08086511682, 07084779894 or 09077615013, or send us a message."
         image={content.banners.contact || '/images/classroom.webp'}
       />
       <PageHero
@@ -148,7 +148,7 @@ export function ContactPage() {
 
               {contact.whatsapp && (
                 <a
-                  href={whatsappLink(contact.whatsapp, 'Hello FAZAD International Model School, I would like to make an enquiry.')}
+                  href={whatsappLink(contact.whatsapp, 'Hello FAZAD INTERNATIONAL MODEL SCHOOL, I would like to make an enquiry.')}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn--whatsapp btn--block"
@@ -369,7 +369,7 @@ export function ContactPage() {
                 <span>{contact.mapQuery}</span>
               </div>
               <iframe
-                title="Google Map showing the location of FAZAD International Model School"
+                title="Google Map showing the location of FAZAD INTERNATIONAL MODEL SCHOOL"
                 src={mapSrc}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

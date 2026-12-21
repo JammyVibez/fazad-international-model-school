@@ -19,7 +19,7 @@ function upsertMeta(selector: string, attribute: 'name' | 'property', key: strin
 
 export function Seo({ title, description, image = '/images/hero-students.webp', type = 'website' }: SeoProps) {
   useEffect(() => {
-    const fullTitle = title.includes('FAZAD') ? title : `${title} | FAZAD International Model School`;
+    const fullTitle = title.includes('FAZAD') ? title : `${title} | FAZAD INTERNATIONAL MODEL SCHOOL`;
     document.title = fullTitle;
     upsertMeta('meta[name="description"]', 'name', 'description', description);
     upsertMeta('meta[property="og:title"]', 'property', 'og:title', fullTitle);

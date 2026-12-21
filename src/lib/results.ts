@@ -42,6 +42,8 @@ export interface ReportCardData {
   attendance: { present: number; absent: number; late: number };
   conduct: string;
   title: string;
+  passportPath?: string;
+  passportUrl?: string;
 }
 
 export function round2(value: number): number {

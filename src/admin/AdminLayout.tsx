@@ -46,6 +46,7 @@ const NAV_ITEMS = [
   { to: '/admin/students', label: 'Students', Icon: Users, end: false, adminOnly: true },
   { to: '/admin/teachers', label: 'Teachers', Icon: BookOpen, end: false, adminOnly: true },
   { to: '/admin/results', label: 'Results', Icon: ClipboardCheck, end: false, adminOnly: true },
+  { to: '/admin/exams', label: 'Online Exams', Icon: BookOpenCheck, end: false, adminOnly: false },
   { to: '/admin/fees', label: 'Fees & Receipts', Icon: Receipt, end: false, adminOnly: true },
   { to: '/admin/id-cards', label: 'ID Cards', Icon: CreditCard, end: false, adminOnly: true },
   { to: '/admin/pins', label: 'PIN Codes', Icon: KeyRound, end: false, adminOnly: true },
@@ -67,6 +68,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/id-cards': 'Student ID Cards',
   '/admin/inbox': 'Internal Mail',
   '/admin/results': 'Results',
+  '/admin/exams': 'Online Exams',
   '/admin/fees': 'Fees & Receipts',
   '/admin/pins': 'PIN Codes',
   '/admin/marketplace': 'School Store',
@@ -115,7 +117,7 @@ export function AdminLayout() {
 
   return (
     <div className="admin-shell">
-      <Seo title={`${pageTitle} | Admin`} description="Secure administration console for FAZAD International Model School." />
+      <Seo title={`${pageTitle} | Admin`} description="Secure administration console for FAZAD INTERNATIONAL MODEL SCHOOL." />
       <a className="skip-link" href="#admin-main">
         Skip to admin content
       </a>

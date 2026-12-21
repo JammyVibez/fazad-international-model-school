@@ -5,10 +5,10 @@ import { ReportCard } from '../components/ReportCard';
 import { useAuth } from '../context/AuthContext';
 import { attendanceForStudent, attendanceSummary, normalizeAdmission } from '../lib/attendance';
 import { buildReportCard, resultTotal, type ReportCardData } from '../lib/results';
-import { fetchAttendance, fetchResults } from '../lib/schoolApi';
+import { fetchAttendance, fetchResults, fetchStudents } from '../lib/schoolApi';
 import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
 
-import { SESSIONS, TERMS, type AttendanceRecord, type ResultRow } from '../types';
+import { SESSIONS, TERMS, type AttendanceRecord, type ResultRow, type StudentSummary } from '../types';
 import { AdminEmpty, AdminLoading, AdminPageHeader } from '../admin/AdminUi';
 
 export function PortalResultsPage() {
@@ -16,6 +16,7 @@ export function PortalResultsPage() {
   const isTeacher = user?.role === 'teacher';
   const [rows, setRows] = useState<ResultRow[]>([]);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [students, setStudents] = useState<StudentSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ReportCardData | null>(null);
@@ -26,9 +27,14 @@ export function PortalResultsPage() {
         if (!silent) setLoading(true);
     setError(null);
     try {
-      const [nextRows, nextAttendance] = await Promise.all([fetchResults(), fetchAttendance()]);
+      const [nextRows, nextAttendance, nextStudents] = await Promise.all([
+        fetchResults(),
+        fetchAttendance(),
+        fetchStudents().catch(() => [] as StudentSummary[]),
+      ]);
       setRows(nextRows);
       setAttendance(nextAttendance);
+      setStudents(nextStudents);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -40,7 +46,7 @@ export function PortalResultsPage() {
     void load();
   }, [load]);
 
-  useRealtimeTables(['results', 'attendance'], () => {
+  useRealtimeTables(['results', 'attendance', 'students'], () => {
     void load(true);
   });
 
@@ -68,7 +74,17 @@ export function PortalResultsPage() {
     if (studentRows.length === 0) return null;
     const classRows = rows.filter((item) => item.class_level === rowClass && item.session === rowSession && item.term === rowTerm);
     const att = attendanceSummary(attendanceForStudent(attendance, admissionNumber));
-    return buildReportCard(studentRows, classRows, att.total ? att : undefined);
+    const card = buildReportCard(studentRows, classRows, att.total ? att : undefined);
+    if (card) {
+      const matched = students.find(
+        (student) => normalizeAdmission(student.admission_number) === normalizeAdmission(admissionNumber),
+      );
+      if (matched) {
+        card.passportUrl = matched.passport_url;
+        card.passportPath = matched.passport_path;
+      }
+    }
+    return card;
   };
 
   const teacherStudents = useMemo(() => {
@@ -104,8 +120,18 @@ export function PortalResultsPage() {
     if (studentRows.length === 0) return null;
     const classRows = rows.filter((row) => row.class_level === latest.class_level && row.session === targetSession && row.term === targetTerm);
     const att = attendanceSummary(attendanceForStudent(attendance, admission));
-    return buildReportCard(studentRows, classRows, att.total ? att : undefined);
-  }, [isTeacher, admission, rows, attendance, session, term]);
+    const card = buildReportCard(studentRows, classRows, att.total ? att : undefined);
+    if (card) {
+      const matched = students.find(
+        (student) => normalizeAdmission(student.admission_number) === normalizeAdmission(admission),
+      );
+      if (matched) {
+        card.passportUrl = matched.passport_url;
+        card.passportPath = matched.passport_path;
+      }
+    }
+    return card;
+  }, [isTeacher, admission, rows, attendance, students, session, term]);
 
   if (loading) return <AdminLoading label="Loading results…" />;
 

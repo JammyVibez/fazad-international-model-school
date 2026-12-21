@@ -17,12 +17,16 @@ function barcodeBars(value: string): number[] {
 
 export function StudentIdCard({ student, session = CURRENT_SESSION }: { student: StudentSummary; session?: string }) {
   const { content } = useSiteData();
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(student.passport_url || null);
   const logo = content.school.logoUrl || '/logo.png';
   const bars = barcodeBars(`${student.admission_number}-${session}`);
 
   useEffect(() => {
     let active = true;
+    if (student.passport_url) {
+      setPhotoUrl(student.passport_url);
+      return;
+    }
     if (!student.passport_path) {
       setPhotoUrl(null);
       return;
@@ -33,7 +37,7 @@ export function StudentIdCard({ student, session = CURRENT_SESSION }: { student:
     return () => {
       active = false;
     };
-  }, [student.passport_path]);
+  }, [student.passport_url, student.passport_path]);
 
   return (
     <article className="id-card" aria-label={`Student ID card for ${student.student_name}`}>

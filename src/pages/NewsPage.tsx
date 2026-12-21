@@ -29,7 +29,7 @@ export function NewsPage() {
     <>
       <Seo
         title="News & Events"
-        description="Read the latest news, announcements, academic updates, events and important notices from FAZAD International Model School."
+        description="Read the latest news, announcements, academic updates, events and important notices from FAZAD INTERNATIONAL MODEL SCHOOL."
         image={content.banners.news || '/images/library.webp'}
       />
       <PageHero

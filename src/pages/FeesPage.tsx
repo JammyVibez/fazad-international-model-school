@@ -13,6 +13,7 @@ import {
   Receipt,
   Search,
   Send,
+  Shirt,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -50,6 +51,7 @@ const FEE_ICONS: Record<FeeType, typeof GraduationCap> = {
   school_fee: GraduationCap,
   report_card_fee: FileText,
   software_fee: Laptop,
+  sportswear_fee: Shirt,
 };
 
 function formatNaira(amount: number): string {
@@ -91,6 +93,16 @@ const DEFAULT_CARDS: FeeItem[] = [
     class_level: '',
     is_active: true,
     sort_order: 3,
+  },
+  {
+    id: 'fee_sportswear_default',
+    fee_type: 'sportswear_fee',
+    title: 'Sportswear Fee',
+    description: 'School sportswear kit, house jersey, and PE uniform fee. Upload your payment receipt for verification.',
+    amount: 0,
+    class_level: '',
+    is_active: true,
+    sort_order: 4,
   },
 ];
 
@@ -354,12 +366,12 @@ export function FeesPage() {
     <>
       <Seo
         title="School Fees & Receipt Upload"
-        description="View School Fee, Report Card Fee, and Software Fee details and upload payment receipt pictures for FAZAD International Model School."
+        description="View School Fee, Report Card Fee, Software Fee, and Sportswear Fee details and upload payment receipt pictures for FAZAD INTERNATIONAL MODEL SCHOOL."
         image={content.banners.admissions || '/images/primary.webp'}
       />
       <PageHero
         title="Fees & Payment Receipts"
-        subtitle="Pay School Fees, Report Card Fees, and Software Fees, then upload your receipt picture for fast verification."
+        subtitle="Pay School Fees, Report Card Fees, Software Fees, and Sportswear Fees, then upload your receipt picture for fast verification."
         image={content.banners.admissions || '/images/primary.webp'}
         crumb="Fees"
       />
@@ -615,6 +627,7 @@ export function FeesPage() {
                       <option value="school_fee">School Fee</option>
                       <option value="report_card_fee">Report Card Fee</option>
                       <option value="software_fee">Software Fee</option>
+                      <option value="sportswear_fee">Sportswear Fee</option>
                     </select>
                   </div>
 
@@ -637,7 +650,7 @@ export function FeesPage() {
                       id="fee_admission_no"
                       value={values.admission_number}
                       onChange={(e) => setValues((c) => ({ ...c, admission_number: e.target.value.toUpperCase() }))}
-                      placeholder="e.g. FAZAD/2026/0001"
+                      placeholder="e.g. FIMS/JSS1A/2026/0001"
                     />
                   </div>
 

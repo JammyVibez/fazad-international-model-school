@@ -31,7 +31,7 @@ export function GalleryPage() {
     <>
       <Seo
         title="Gallery"
-        description="See school life at FAZAD International Model School: academic activities, classroom moments, sports, cultural celebrations, school events and graduation."
+        description="See school life at FAZAD INTERNATIONAL MODEL SCHOOL: academic activities, classroom moments, sports, cultural celebrations, school events and graduation."
         image={content.banners.gallery || '/images/culture.webp'}
       />
       <PageHero

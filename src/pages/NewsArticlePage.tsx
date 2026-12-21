@@ -106,7 +106,7 @@ export function NewsArticlePage() {
               <CalendarDays size={16} aria-hidden="true" />
               <time dateTime={date}>{formatDate(date)}</time>
               <span aria-hidden="true">•</span>
-              <span>FAZAD International Model School</span>
+              <span>FAZAD INTERNATIONAL MODEL SCHOOL</span>
             </p>
           )}
         </div>

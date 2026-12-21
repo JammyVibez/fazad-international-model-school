@@ -15,7 +15,7 @@ export function AcademicsPage() {
     <>
       <Seo
         title="Academics"
-        description="Explore the academic programmes at FAZAD International Model School: Nursery, Primary, Junior Secondary and Senior Secondary education in Niger State."
+        description="Explore the academic programmes at FAZAD INTERNATIONAL MODEL SCHOOL: Nursery, Primary, Junior Secondary and Senior Secondary education in Niger State."
         image={content.banners.academics || '/images/library.webp'}
       />
       <PageHero

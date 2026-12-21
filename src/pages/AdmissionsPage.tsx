@@ -32,6 +32,7 @@ import { useSiteData } from '../context/DataContext';
 import {
   submitAdmissionWithPin,
   uploadAdmissionDocument,
+  uploadStudentPassport,
   validateAdmissionPin,
 } from '../lib/schoolApi';
 import { getErrorMessage, phoneToTel, todayISO, whatsappLink } from '../lib/utils';
@@ -42,6 +43,7 @@ type DocKind = 'passport' | 'birth_cert' | 'prev_report' | 'transfer_cert' | 'pa
 
 interface DocSlotState {
   path: string;
+  url?: string;
   fileName: string;
   previewUrl: string | null;
   uploading: boolean;
@@ -50,6 +52,7 @@ interface DocSlotState {
 
 const EMPTY_DOC_SLOT: DocSlotState = {
   path: '',
+  url: '',
   fileName: '',
   previewUrl: null,
   uploading: false,
@@ -181,16 +184,30 @@ export function AdmissionsPage() {
     setServerError(null);
 
     try {
-      const path = await uploadAdmissionDocument(file, kind);
-      setDocs((current) => ({
-        ...current,
-        [kind]: {
-          ...current[kind],
-          path,
-          uploading: false,
-          error: null,
-        },
-      }));
+      if (kind === 'passport') {
+        const uploaded = await uploadStudentPassport(file);
+        setDocs((current) => ({
+          ...current,
+          passport: {
+            ...current.passport,
+            path: uploaded.path,
+            url: uploaded.url,
+            uploading: false,
+            error: null,
+          },
+        }));
+      } else {
+        const path = await uploadAdmissionDocument(file, kind);
+        setDocs((current) => ({
+          ...current,
+          [kind]: {
+            ...current[kind],
+            path,
+            uploading: false,
+            error: null,
+          },
+        }));
+      }
     } catch (err) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       setDocs((current) => ({
@@ -295,6 +312,7 @@ export function AdmissionsPage() {
         email: values.email.trim().toLowerCase(),
         additional_info: values.additional_info.trim(),
         passport_path: docs.passport.path,
+        passport_url: docs.passport.url || undefined,
         birth_cert_path: docs.birth_cert.path || undefined,
         prev_report_path: docs.prev_report.path || undefined,
         transfer_cert_path: docs.transfer_cert.path || undefined,
@@ -325,12 +343,12 @@ export function AdmissionsPage() {
     <>
       <Seo
         title="Admissions"
-        description="Apply for admission to FAZAD International Model School. See admission requirements, process, available classes and submit an online admission enquiry."
+        description="Apply for admission to FAZAD INTERNATIONAL MODEL SCHOOL. See admission requirements, process, available classes and submit an online admission enquiry."
         image={content.banners.admissions || '/images/primary.webp'}
       />
       <PageHero
         title="Admissions"
-        subtitle="A warm welcome awaits your child. Discover how to join the FAZAD International Model School family."
+        subtitle="A warm welcome awaits your child. Discover how to join the FAZAD INTERNATIONAL MODEL SCHOOL family."
         image={content.banners.admissions || '/images/primary.webp'}
         crumb="Admissions"
       />
@@ -502,7 +520,7 @@ export function AdmissionsPage() {
                 <a
                   href={whatsappLink(
                     contact.whatsapp,
-                    'Hello FAZAD International Model School, I would like to ask about admission.',
+                    'Hello FAZAD INTERNATIONAL MODEL SCHOOL, I would like to ask about admission.',
                   )}
                   target="_blank"
                   rel="noreferrer"

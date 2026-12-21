@@ -60,7 +60,7 @@ export function ResultsPage() {
       return;
     }
     if (!admissionNumber.trim()) {
-      setError('Enter the student admission number, for example FZ/2026/001.');
+      setError('Enter the student admission number, for example FIMS/JSS1A/2026/0001.');
       formRef.current?.querySelector<HTMLInputElement>('#result-admission')?.focus();
       return;
     }
@@ -69,6 +69,8 @@ export function ResultsPage() {
       const response = await checkResultWithPin(unlockedPin, admissionNumber, session, term);
       const card = buildReportCard(response.rows, response.class_rows);
       if (!card) throw new Error('No results were found for these details.');
+      card.passportUrl = response.student.passport_url || undefined;
+      card.passportPath = response.student.passport_path || undefined;
       setReport(card);
       setUnlockedPin('');
       setPin('');
@@ -93,7 +95,7 @@ export function ResultsPage() {
     <>
       <Seo
         title="Results Checker"
-        description="Check and print FAZAD International Model School termly results with a valid result PIN and admission number."
+        description="Check and print FAZAD INTERNATIONAL MODEL SCHOOL termly results with a valid result PIN and admission number."
         image={content.banners.results || '/images/senior.webp'}
       />
       <PageHero
@@ -209,7 +211,7 @@ export function ResultsPage() {
                       type="text"
                       value={admissionNumber}
                       onChange={(event) => setAdmissionNumber(event.target.value.toUpperCase())}
-                      placeholder="e.g. FZ/2026/001"
+                      placeholder="e.g. FIMS/JSS1A/2026/0001"
                       autoComplete="off"
                       aria-invalid={Boolean(error)}
                     />

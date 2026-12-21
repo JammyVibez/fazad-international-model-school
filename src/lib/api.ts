@@ -294,12 +294,28 @@ export function generatePortalPassword(length = 12): string {
   return chars.join('');
 }
 
-export function generateAdmissionNumber(): string {
+export function formatAdmissionClassCode(classLevel?: string): string {
+  const raw = (classLevel ?? '').trim().toUpperCase();
+  if (!raw) return 'GEN';
+  if (/^PRE.*NUR|^CRECHE/.test(raw)) return 'PRENUR';
+  if (raw.startsWith('NURSERY')) {
+    const rest = raw.slice('NURSERY'.length).replace(/[^0-9A-Z]+/g, '');
+    return (`NUR${rest || '1'}`).slice(0, 10);
+  }
+  if (raw.startsWith('PRIMARY')) {
+    const rest = raw.slice('PRIMARY'.length).replace(/[^0-9A-Z]+/g, '');
+    return (`PRY${rest || '1'}`).slice(0, 10);
+  }
+  return raw.replace(/[^0-9A-Z]+/g, '').slice(0, 10) || 'GEN';
+}
+
+export function generateAdmissionNumber(classLevel?: string): string {
   const year = new Date().getFullYear();
+  const classCode = formatAdmissionClassCode(classLevel);
   const buf = new Uint32Array(4);
   crypto.getRandomValues(buf);
-  const num = (buf[0] % 9000) + 1000;
-  return `FAZAD/${year}/${num}`;
+  const num = String((buf[0] % 9000) + 1000).padStart(4, '0');
+  return `FIMS/${classCode}/${year}/${num}`;
 }
 
 export async function createAccount(params: {

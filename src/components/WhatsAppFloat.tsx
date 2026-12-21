@@ -10,10 +10,10 @@ export function WhatsAppFloat() {
   return (
     <a
       className="whatsapp-float"
-      href={whatsappLink(number, 'Hello FAZAD International Model School, I would like to make an enquiry.')}
+      href={whatsappLink(number, 'Hello FAZAD INTERNATIONAL MODEL SCHOOL, I would like to make an enquiry.')}
       target="_blank"
       rel="noreferrer"
-      aria-label="Chat with FAZAD International Model School on WhatsApp (opens in a new tab)"
+      aria-label="Chat with FAZAD INTERNATIONAL MODEL SCHOOL on WhatsApp (opens in a new tab)"
     >
       <span className="whatsapp-float__icon">
         <MessageCircle size={26} aria-hidden="true" />

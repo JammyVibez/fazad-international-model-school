@@ -7,7 +7,7 @@ interface LogoProps {
   alt?: string;
 }
 
-export function Logo({ className, alt = 'FAZAD International Model School logo' }: LogoProps) {
+export function Logo({ className, alt = 'FAZAD INTERNATIONAL MODEL SCHOOL logo' }: LogoProps) {
   const { content } = useSiteData();
   const preferred = content.school.logoUrl || '/logo.png';
   const [src, setSrc] = useState(preferred);

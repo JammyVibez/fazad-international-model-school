@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, KeyRound, LogIn, MapPin, Menu, Phone, Receipt, Store, X } from 'lucide-react';
+import { ArrowRight, Award, BellRing, BookOpen, ChevronDown, ClipboardCheck, KeyRound, LogIn, MapPin, Menu, MessageCircle, Phone, Receipt, Store, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSiteData } from '../context/DataContext';
 import { homeForRole } from '../lib/roles';
@@ -19,8 +19,10 @@ const NAV_ITEMS = [
 ];
 
 const SERVICE_LINKS = [
-  { label: 'Fees & Receipts', to: '/fees', description: 'School, report card & software fees receipt upload', Icon: Receipt },
+  { label: 'Fees & Receipts', to: '/fees', description: 'School, report card, software & sportswear fees', Icon: Receipt },
+  { label: 'Online Exam', to: '/exam', description: 'Timed 5-subject exam with instant report card', Icon: ClipboardCheck },
   { label: 'Results Checker', to: '/results', description: 'Check and print a termly report card', Icon: Award },
+  { label: 'Complaints Desk', to: '/complaints', description: 'Send a complaint directly to the owner on WhatsApp', Icon: MessageCircle },
   { label: 'PIN Shop', to: '/pin-shop', description: 'Request admission or result PINs', Icon: KeyRound },
   { label: 'Noticeboard', to: '/noticeboard', description: 'Current notices for students and parents', Icon: BellRing },
   { label: 'E-Learning', to: '/elearning', description: 'Learning resources and assignments', Icon: BookOpen },

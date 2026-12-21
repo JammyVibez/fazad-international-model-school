@@ -837,7 +837,7 @@ export function AdminStudentsPage() {
                     ) : (
                       <AdminField
                         label="Admission Number (optional)"
-                        hint="Leave blank to auto-assign FAZAD/YYYY/XXXX."
+                        hint="Leave blank to auto-assign FIMS/CLASS/YEAR/0001."
                         htmlFor="stu-adm"
                       >
                         <input
@@ -1041,7 +1041,7 @@ export function AdminStudentsPage() {
                   onClick={() =>
                     void copyText(
                       [
-                        `FAZAD International Model School — Student Portal`,
+                        `FAZAD INTERNATIONAL MODEL SCHOOL — Student Portal`,
                         `Student: ${credentials.fullName}`,
                         `Admission No: ${credentials.admissionNumber}`,
                         `Class: ${credentials.classLevel}`,

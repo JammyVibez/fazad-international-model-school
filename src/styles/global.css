@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FAZAD International Model School — Public website styles
+   FAZAD INTERNATIONAL MODEL SCHOOL — Public website styles
    ========================================================================== */
 
 :root {
@@ -7712,3 +7712,595 @@ section[id] {
 }
 
 
+
+
+/* ==========================================================================
+   5-Slide Animated Home Carousel (Navy / Sky / Orange / White)
+   ========================================================================== */
+
+.home-carousel {
+  position: relative;
+  width: 100%;
+  min-height: clamp(500px, 76vh, 690px);
+  overflow: hidden;
+  background: var(--navy-950);
+  color: var(--white);
+}
+
+.home-carousel__track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.home-carousel__slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-height: clamp(500px, 76vh, 690px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.home-carousel__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scale(1.02);
+  transition: transform 5.6s ease-out;
+}
+
+.home-carousel__slide.is-active .home-carousel__img {
+  transform: scale(1.09);
+}
+
+.home-carousel__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(7, 20, 48, 0.92) 0%, rgba(15, 41, 87, 0.76) 48%, rgba(14, 165, 233, 0.30) 100%),
+    linear-gradient(0deg, rgba(7, 20, 48, 0.78) 0%, rgba(7, 20, 48, 0) 40%);
+}
+
+.home-carousel__inner {
+  position: relative;
+  z-index: 2;
+  padding-top: 76px;
+  padding-bottom: 104px;
+}
+
+.home-carousel__copy {
+  max-width: 660px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s ease 0.16s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+}
+
+.home-carousel__slide.is-active .home-carousel__copy {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-carousel__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.home-carousel__line {
+  width: 34px;
+  height: 2px;
+  background: #f97316;
+  border-radius: 99px;
+}
+
+.home-carousel__title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.home-carousel__desc {
+  margin: 0 0 30px;
+  max-width: 58ch;
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.home-carousel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 41, 87, 0.62);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.home-carousel__arrow:hover {
+  background: #f97316;
+  border-color: #f97316;
+}
+
+.home-carousel__arrow--prev {
+  left: 20px;
+}
+
+.home-carousel__arrow--next {
+  right: 20px;
+}
+
+.home-carousel__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 4;
+}
+
+.home-carousel__controls-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.home-carousel__dot {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.home-carousel__dot-progress {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: #f97316;
+  border-radius: inherit;
+}
+
+.home-carousel__dot.is-active .home-carousel__dot-progress {
+  animation: carousel-fill 5.5s linear forwards;
+}
+
+@keyframes carousel-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.home-carousel__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-carousel__counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.home-carousel__pause {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 41, 87, 0.55);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.home-carousel__pause:hover {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+}
+
+/* Report Card Passport Photo */
+.report-photo {
+  overflow: hidden;
+  padding: 0;
+  border-style: solid;
+  border-color: rgba(15, 41, 87, 0.24);
+  background: #f0f9ff;
+}
+
+.report-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.report-photo__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--navy-800);
+}
+
+.report-photo__fallback strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.report-photo__fallback small {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 4-column Fee Cards Grid for School, Report Card, Software & Sportswear */
+.fee-cards-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1120px) {
+  .fee-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Complaints WhatsApp preview */
+.complaint-preview-box {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  text-align: left;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.complaint-preview-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--navy-900);
+}
+
+/* Online Exam (5 Core Subjects + Countdown Timer) */
+.exam-subjects-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.exam-subject-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1px solid #bae6fd;
+  border-left: 4px solid #f97316;
+  border-radius: 10px;
+}
+
+.exam-subject-chip span {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.exam-subject-chip strong {
+  font-size: 0.92rem;
+  color: var(--navy-900);
+}
+
+.exam-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exam-topbar {
+  position: sticky;
+  top: 76px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--navy-900);
+  color: var(--white);
+  box-shadow: 0 12px 30px rgba(7, 20, 48, 0.18);
+}
+
+.exam-topbar h2 {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  color: var(--white);
+}
+
+.exam-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exam-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.exam-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  color: var(--white);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-timer.is-low {
+  background: #ea580c;
+  animation: pulse-timer 1s ease-in-out infinite;
+}
+
+@keyframes pulse-timer {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.exam-subject-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exam-subject-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: var(--white);
+  color: var(--navy-900);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exam-subject-tab small {
+  font-size: 0.76rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.exam-subject-tab.is-active {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: var(--white);
+}
+
+.exam-subject-tab.is-active small {
+  background: #f97316;
+  color: var(--white);
+}
+
+.exam-questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exam-question-card {
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: var(--white);
+  border: 1px solid #bae6fd;
+  box-shadow: 0 4px 16px rgba(15, 41, 87, 0.05);
+}
+
+.exam-question-card__num {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0284c7;
+}
+
+.exam-question-card h3 {
+  margin: 0 0 16px;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: var(--navy-900);
+}
+
+.exam-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.exam-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: var(--navy-900);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.exam-option:hover {
+  border-color: #0ea5e9;
+  background: #f0f9ff;
+}
+
+.exam-option.is-selected {
+  border-color: #f97316;
+  background: #fff7ed;
+  box-shadow: 0 0 0 1px #f97316;
+}
+
+.exam-option__key {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--navy-900);
+  color: var(--white);
+}
+
+.exam-option.is-selected .exam-option__key {
+  background: #f97316;
+}
+
+.exam-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: var(--white);
+  border: 1px solid #bae6fd;
+}
+
+.exam-footer-nav__right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exam-result-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.exam-result-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--navy-900), #0284c7);
+  color: var(--white);
+}
+
+.exam-result-banner h2 {
+  margin: 6px 0 6px;
+  color: var(--white);
+}
+
+.exam-result-banner p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 768px) {
+  .home-carousel__arrow {
+    width: 38px;
+    height: 38px;
+  }
+  .home-carousel__arrow--prev {
+    left: 10px;
+  }
+  .home-carousel__arrow--next {
+    right: 10px;
+  }
+  .exam-options-grid,
+  .exam-subjects-list {
+    grid-template-columns: 1fr;
+  }
+  .exam-topbar {
+    top: 64px;
+  }
+  .report-photo {
+    display: flex;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fee-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

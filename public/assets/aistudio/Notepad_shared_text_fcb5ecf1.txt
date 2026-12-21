@@ -1,0 +1,10 @@
+fazad instructions
+Complain page that's automatically send the message to the owner on Whatsapp 
+Online exam with timer where it picks five core subject and after completing examination it's generates the reports card logic like that 
+Capitalize everything in the school Name 
+Remove one Moto from the Logo 
+Add a sport ware payment in the fee and receipts 
+The students passport should show both in result and I'd card
+Add five animated scroll carousel in the home section in landing page
+Change the admission number to look like this from now on FIMS/Class/year/adm no
+Fazad motto: ...your pride is our comfort.

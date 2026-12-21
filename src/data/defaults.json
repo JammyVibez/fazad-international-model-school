@@ -1,15 +1,15 @@
 {
   "school": {
-    "name": "FAZAD International Model School",
-    "shortName": "FAZAD Int'l Model School",
-    "motto": "Excellence Through Quality Education",
+    "name": "FAZAD INTERNATIONAL MODEL SCHOOL",
+    "shortName": "FAZAD INT'L MODEL SCHOOL",
+    "motto": "...your pride is our comfort.",
     "tagline": "Building Bright Minds. Shaping Tomorrow's Leaders.",
     "locationLine": "Sanaje/Tunga-Makama, Tafa LGA, Niger State",
     "footerDescription": "A caring Nigerian school where academic excellence, strong moral values and confident character grow together.",
     "logoUrl": "/logo.png"
   },
   "hero": {
-    "eyebrow": "Excellence Through Quality Education",
+    "eyebrow": "...your pride is our comfort.",
     "titleLine1": "Building Bright Minds.",
     "titleLine2": "Shaping Tomorrow's Leaders.",
     "description": "At FAZAD INTERNATIONAL MODEL SCHOOL, we are committed to nurturing intellectual excellence, strong moral values and the confidence every child needs to succeed.",
@@ -23,21 +23,21 @@
     "eyebrow": "Welcome",
     "title": "Welcome to FAZAD INTERNATIONAL MODEL SCHOOL",
     "paragraphs": [
-      "FAZAD International Model School is an institution committed to academic excellence, character development and discipline. We provide a warm, purposeful learning environment where every child is known, encouraged and challenged to give their best.",
+      "FAZAD INTERNATIONAL MODEL SCHOOL is an institution committed to academic excellence, character development and discipline. We provide a warm, purposeful learning environment where every child is known, encouraged and challenged to give their best.",
       "From our early years classrooms to our senior secondary school, we combine a strong Nigerian curriculum with modern teaching methods. Our pupils learn to think clearly, communicate confidently and act with integrity.",
       "We believe education is a partnership between the school, the family and the community. Together, we prepare children not only for examinations, but for a successful and meaningful life."
     ],
     "imageMain": "/images/campus.webp",
     "imageSecondary": "/images/classroom.webp",
     "badgeTitle": "Our Promise",
-    "badgeText": "Excellence Through Quality Education",
+    "badgeText": "...your pride is our comfort.",
     "signatureName": "The School Management",
-    "signatureRole": "FAZAD International Model School"
+    "signatureRole": "FAZAD INTERNATIONAL MODEL SCHOOL"
   },
   "why": {
     "eyebrow": "Why Choose Us",
     "title": "An education that shapes the whole child",
-    "intro": "Families choose FAZAD International Model School for our commitment to high standards, caring teachers and a learning community built on respect.",
+    "intro": "Families choose FAZAD INTERNATIONAL MODEL SCHOOL for our commitment to high standards, caring teachers and a learning community built on respect.",
     "items": [
       {
         "title": "Academic Excellence",
@@ -121,20 +121,20 @@
     "title": "A word of welcome from our leadership",
     "quote": "Education is the key to a brighter future, and every child deserves the chance to shine.",
     "paragraphs": [
-      "At FAZAD International Model School, we believe that education is the key to a brighter future. Our goal is to provide quality education in a disciplined and supportive environment where every child can thrive.",
+      "At FAZAD INTERNATIONAL MODEL SCHOOL, we believe that education is the key to a brighter future. Our goal is to provide quality education in a disciplined and supportive environment where every child can thrive.",
       "We are committed to high academic standards, strong moral values and the all-round development of every learner. Our dedicated teachers work closely with parents to help each child discover and develop their God-given talents.",
       "Together, let us build a generation of responsible, confident and successful leaders.",
       "You are warmly welcome to join our school family."
     ],
     "name": "The School Management",
-    "role": "FAZAD International Model School",
+    "role": "FAZAD INTERNATIONAL MODEL SCHOOL",
     "photo": "/images/management.webp",
     "photoNote": "Management portrait placeholder"
   },
   "galleryPreview": {
     "eyebrow": "School Life",
     "title": "Moments that make our school special",
-    "intro": "A glimpse of learning, friendship, culture and celebration at FAZAD International Model School."
+    "intro": "A glimpse of learning, friendship, culture and celebration at FAZAD INTERNATIONAL MODEL SCHOOL."
   },
   "news": {
     "eyebrow": "News & Announcements",
@@ -281,7 +281,7 @@
   "about": {
     "introTitle": "A school built on purpose, excellence and character.",
     "paragraphs": [
-      "FAZAD International Model School is a co-educational Nigerian school located at Sanaje/Tunga-Makama in Tafa Local Government Area of Niger State. We provide quality education from Nursery through Senior Secondary school in a calm, disciplined and welcoming environment.",
+      "FAZAD INTERNATIONAL MODEL SCHOOL is a co-educational Nigerian school located at Sanaje/Tunga-Makama in Tafa Local Government Area of Niger State. We provide quality education from Nursery through Senior Secondary school in a calm, disciplined and welcoming environment.",
       "Our name reflects our mission: to be a model of educational excellence. We combine a strong academic programme with moral instruction, personal mentoring and a wide range of co-curricular opportunities.",
       "Every child who joins our school becomes part of a caring community. Our teachers, parents and management work as partners to help each learner grow in knowledge, confidence and character."
     ],
@@ -327,6 +327,6 @@
     "marketplace": "/images/campus.webp"
   },
   "footer": {
-    "copyright": "© 2026 FAZAD International Model School. All Rights Reserved."
+    "copyright": "© 2026 FAZAD INTERNATIONAL MODEL SCHOOL. All Rights Reserved."
   }
 }

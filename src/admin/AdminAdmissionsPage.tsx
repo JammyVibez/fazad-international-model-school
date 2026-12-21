@@ -699,7 +699,7 @@ export function AdminAdmissionsPage() {
                       <div>
                         <h3>Approve &amp; Enroll Student</h3>
                         <p>
-                          Approving automatically assigns the next sequential <strong>FAZAD/YYYY/XXXX</strong> admission
+                          Approving automatically assigns the next sequential <strong>FIMS/CLASS/YEAR/0001</strong> admission
                           number and adds this student to the Students page.
                         </p>
                       </div>

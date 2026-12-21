@@ -8,8 +8,9 @@ import {
   BookOpen,
   Building2,
   Camera,
-  Check,
+  ClipboardCheck,
   KeyRound,
+  MessageCircle,
   Store,
   GraduationCap,
   HeartHandshake,
@@ -19,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
+import { HomeCarousel } from '../components/HomeCarousel';
 import { Lightbox } from '../components/Lightbox';
 import { PostCard } from '../components/PostCard';
 import { Reveal } from '../components/Reveal';
@@ -32,7 +34,9 @@ const WHY_ICONS = [Award, GraduationCap, ShieldCheck, Building2, Laptop, HeartHa
 
 const SERVICE_LINKS = [
   { label: 'Results Checker', to: '/results', description: 'View and print a termly report card with a result PIN.', Icon: Award },
-  { label: 'PIN Shop', to: '/pin-shop', description: 'Request an admission or result PIN for collection.', Icon: KeyRound },
+  { label: 'Online Exam', to: '/exam', description: 'Timed 5-subject CBT exam with instant report card.', Icon: ClipboardCheck },
+  { label: 'Fees & Receipts', to: '/fees', description: 'School, report card, software & sportswear fees.', Icon: KeyRound },
+  { label: 'Complaints Desk', to: '/complaints', description: 'Send a direct complaint to the owner on WhatsApp.', Icon: MessageCircle },
   { label: 'Noticeboard', to: '/noticeboard', description: 'Read the latest notices for students and parents.', Icon: BellRing },
   { label: 'E-Learning', to: '/elearning', description: 'Find learning resources and take-home assignments.', Icon: BookOpen },
   { label: 'School Store', to: '/marketplace', description: 'Reserve books, uniforms, stationery and accessories.', Icon: Store },
@@ -66,64 +70,13 @@ export function HomePage() {
   return (
     <>
       <Seo
-        title="FAZAD International Model School | Excellence Through Quality Education"
+        title="FAZAD INTERNATIONAL MODEL SCHOOL | ...your pride is our comfort."
         description={content.hero.description}
         image={content.hero.image}
       />
 
-      {/* Hero */}
-      <section className="hero" aria-labelledby="hero-title">
-        <img
-          className="hero__bg"
-          src={content.hero.image}
-          alt="Illustrative photograph of smiling students on a modern school campus"
-          fetchPriority="high"
-        />
-        <div className="hero__overlay" aria-hidden="true" />
-        <div className="hero__pattern" aria-hidden="true" />
-        <div className="container hero__content">
-          <div className="hero__copy">
-            <p className="hero__eyebrow hero-anim hero-anim--1">
-              <span className="hero__eyebrow-line" aria-hidden="true" />
-              {content.hero.eyebrow}
-            </p>
-            <h1 id="hero-title" className="hero__title hero-anim hero-anim--2">
-              <span>{content.hero.titleLine1}</span>
-              <span>{content.hero.titleLine2}</span>
-            </h1>
-            <p className="hero__text hero-anim hero-anim--3">{content.hero.description}</p>
-            <div className="hero__actions hero-anim hero-anim--4">
-              <Link to="/about" className="btn btn--gold btn--lg">
-                {content.hero.primaryCta}
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link to="/admissions#enquiry" className="btn btn--outline-light btn--lg">
-                {content.hero.secondaryCta}
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-            <ul className="hero__highlights hero-anim hero-anim--5">
-              {content.hero.highlights.map((item) => (
-                <li key={item}>
-                  <span className="hero__check" aria-hidden="true">
-                    <Check size={13} />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="hero__footer">
-          <div className="container hero__footer-inner">
-            <span className="hero__caption">{content.hero.imageCaption}</span>
-            <a href="#welcome" className="hero__scroll">
-              <span>Discover FAZAD</span>
-              <span className="hero__scroll-line" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
+      {/* Hero 5-slide animated carousel */}
+      <HomeCarousel />
 
       {/* Welcome */}
       <section className="section welcome" id="welcome" aria-labelledby="welcome-title">

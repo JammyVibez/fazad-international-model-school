@@ -261,6 +261,7 @@ export interface Admission {
   additional_info: string;
   pin_code?: string | null;
   passport_path?: string;
+  passport_url?: string;
   birth_cert_path?: string;
   prev_report_path?: string;
   transfer_cert_path?: string;
@@ -281,6 +282,7 @@ export interface AdmissionPayload {
   email: string;
   additional_info: string;
   passport_path?: string;
+  passport_url?: string;
   birth_cert_path?: string;
   prev_report_path?: string;
   transfer_cert_path?: string;
@@ -483,6 +485,7 @@ export interface StudentSummary {
   student_name: string;
   class_level: string;
   passport_path?: string;
+  passport_url?: string;
 }
 
 export type StudentStatus = 'active' | 'graduated' | 'withdrawn' | 'suspended';
@@ -499,6 +502,7 @@ export interface StudentRecord {
   phone: string;
   email: string;
   passport_path: string;
+  passport_url?: string;
   birth_cert_path: string;
   prev_report_path: string;
   transfer_cert_path: string;
@@ -549,12 +553,13 @@ export const CURRENT_SESSION = SESSIONS[0];
 // Fees & payment receipt uploads
 // ---------------------------------------------------------------------------
 
-export type FeeType = 'school_fee' | 'report_card_fee' | 'software_fee';
-export const FEE_TYPES: FeeType[] = ['school_fee', 'report_card_fee', 'software_fee'];
+export type FeeType = 'school_fee' | 'report_card_fee' | 'software_fee' | 'sportswear_fee';
+export const FEE_TYPES: FeeType[] = ['school_fee', 'report_card_fee', 'software_fee', 'sportswear_fee'];
 export const FEE_TYPE_LABELS: Record<FeeType, string> = {
   school_fee: 'School Fee',
   report_card_fee: 'Report Card Fee',
   software_fee: 'Software Fee',
+  sportswear_fee: 'Sportswear Fee',
 };
 
 export type FeePaymentStatus = 'pending' | 'verified' | 'rejected';
@@ -642,4 +647,120 @@ export interface FeeStatusLookup {
   verified_at: string | null;
   created_at: string;
 }
+
+// ---------------------------------------------------------------------------
+// Complaints & WhatsApp escalation
+// ---------------------------------------------------------------------------
+
+export type ComplaintStatus = 'new' | 'reviewing' | 'resolved';
+export const COMPLAINT_CATEGORIES = [
+  'Academics & Results',
+  'Fees & Receipts',
+  'Staff & Teaching',
+  'Discipline & Welfare',
+  'Facilities & Transport',
+  'Admissions & Portal',
+  'General',
+];
+
+export interface ComplaintRecord {
+  id: string;
+  complainant_name: string;
+  phone: string;
+  email: string;
+  category: string;
+  student_name: string;
+  class_level: string;
+  message: string;
+  status: ComplaintStatus;
+  created_at: string;
+}
+
+export interface ComplaintPayload {
+  complainant_name: string;
+  phone: string;
+  email?: string;
+  category: string;
+  student_name?: string;
+  class_level?: string;
+  message: string;
+}
+
+// ---------------------------------------------------------------------------
+// Online timed exam (5 core subjects)
+// ---------------------------------------------------------------------------
+
+export const EXAM_CORE_SUBJECTS = [
+  'Mathematics',
+  'English Language',
+  'Basic Science',
+  'Civic Education',
+  'Computer Studies',
+] as const;
+
+export type ExamCoreSubject = (typeof EXAM_CORE_SUBJECTS)[number];
+export type ExamOption = 'A' | 'B' | 'C' | 'D';
+
+export interface PublicExamQuestion {
+  id: string;
+  subject: ExamCoreSubject;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+}
+
+export interface ExamQuestion extends PublicExamQuestion {
+  class_level: string;
+  correct_option: ExamOption;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface ExamSessionData {
+  duration_minutes: number;
+  subjects: ExamCoreSubject[];
+  questions: PublicExamQuestion[];
+}
+
+export interface ExamAttemptRow extends ResultRow {
+  questions_total?: number;
+  questions_correct?: number;
+}
+
+export interface ExamAttemptResult {
+  id: string;
+  student_name: string;
+  admission_number: string;
+  class_level: string;
+  session: string;
+  term: string;
+  total_questions: number;
+  correct_count: number;
+  average_score: number;
+  overall_grade: string;
+  time_taken_seconds: number;
+  passport_url?: string;
+  passport_path?: string;
+  rows: ExamAttemptRow[];
+}
+
+export interface ExamAttemptRecord {
+  id: string;
+  student_name: string;
+  admission_number: string;
+  class_level: string;
+  session: string;
+  term: string;
+  duration_seconds: number;
+  time_taken_seconds: number;
+  total_questions: number;
+  correct_count: number;
+  average_score: number;
+  overall_grade: string;
+  subject_results: ExamAttemptRow[];
+  created_at: string;
+}
+
 

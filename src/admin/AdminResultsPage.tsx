@@ -7,10 +7,10 @@ import { ReportCard } from '../components/ReportCard';
 import { Spinner } from '../components/Spinner';
 import { attendanceForStudent, attendanceSummary, normalizeAdmission } from '../lib/attendance';
 import { buildReportCard, gradeFor, resultTotal, type ReportCardData } from '../lib/results';
-import { deleteResult, fetchAttendance, fetchResults, saveResult } from '../lib/schoolApi';
+import { deleteResult, fetchAttendance, fetchResults, fetchStudents, saveResult } from '../lib/schoolApi';
 import { getErrorMessage } from '../lib/utils';import { useRealtimeTables } from '../lib/useRealtime';
 
-import { SCHOOL_CLASSES, type AttendanceRecord, type ResultRow } from '../types';
+import { SCHOOL_CLASSES, type AttendanceRecord, type ResultRow, type StudentSummary } from '../types';
 import { AdminEmpty, AdminField, AdminLoading, AdminPageHeader, ConfirmDialog } from './AdminUi';
 
 const TERMS = ['First Term', 'Second Term', 'Third Term'];
@@ -57,6 +57,7 @@ export function AdminResultsPage() {
   const [deleting, setDeleting] = useState(false);
   const [preview, setPreview] = useState<ReportCardData | null>(null);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [students, setStudents] = useState<StudentSummary[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [bulkCards, setBulkCards] = useState<ReportCardData[] | null>(null);
 
@@ -64,9 +65,14 @@ export function AdminResultsPage() {
         if (!silent) setLoading(true);
     setError(null);
     try {
-      const [nextRows, nextAttendance] = await Promise.all([fetchResults(), fetchAttendance()]);
+      const [nextRows, nextAttendance, nextStudents] = await Promise.all([
+        fetchResults(),
+        fetchAttendance(),
+        fetchStudents().catch(() => [] as StudentSummary[]),
+      ]);
       setRows(nextRows);
       setAttendance(nextAttendance);
+      setStudents(nextStudents);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -78,7 +84,7 @@ export function AdminResultsPage() {
     void load();
   }, [load]);
 
-  useRealtimeTables(['results', 'attendance'], () => {
+  useRealtimeTables(['results', 'attendance', 'students'], () => {
     void load(true);
   });
 
@@ -244,7 +250,17 @@ export function AdminResultsPage() {
     const studentRows = [...matches].sort((a, b) => a.subject.localeCompare(b.subject));
     const classRows = rows.filter((item) => item.class_level === classLevel && item.session === session && item.term === term);
     const attendanceRows = attendanceForStudent(attendance, admissionNumber);
-    return buildReportCard(studentRows, classRows, attendanceRows.length ? attendanceSummary(attendanceRows) : undefined);
+    const card = buildReportCard(studentRows, classRows, attendanceRows.length ? attendanceSummary(attendanceRows) : undefined);
+    if (card) {
+      const matched = students.find(
+        (student) => normalizeAdmission(student.admission_number) === normalizeAdmission(admissionNumber),
+      );
+      if (matched) {
+        card.passportUrl = matched.passport_url;
+        card.passportPath = matched.passport_path;
+      }
+    }
+    return card;
   };
 
   const openReport = (row: ResultRow) => {
@@ -449,7 +465,7 @@ export function AdminResultsPage() {
                   {formError && <Alert tone="error">{formError}</Alert>}
                   <div className="admin-grid-2">
                     <AdminField label="Admission Number" htmlFor="result-form-admission">
-                      <input id="result-form-admission" value={form.admission_number} onChange={(event) => setForm((c) => ({ ...c, admission_number: event.target.value.toUpperCase() }))} placeholder="FZ/2026/001" required />
+                      <input id="result-form-admission" value={form.admission_number} onChange={(event) => setForm((c) => ({ ...c, admission_number: event.target.value.toUpperCase() }))} placeholder="FIMS/JSS1A/2026/0001" required />
                     </AdminField>
                     <AdminField label="Student Name" htmlFor="result-form-name">
                       <input id="result-form-name" value={form.student_name} onChange={(event) => setForm((c) => ({ ...c, student_name: event.target.value }))} required />

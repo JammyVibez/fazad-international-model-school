@@ -73,7 +73,7 @@ export function ElearningPage() {
     <>
       <Seo
         title="E-Learning"
-        description="Access learning resources, worksheets, video lessons and assignments for FAZAD International Model School students."
+        description="Access learning resources, worksheets, video lessons and assignments for FAZAD INTERNATIONAL MODEL SCHOOL students."
         image={content.banners.elearning || '/images/library.webp'}
       />
       <PageHero

@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Printer, X } from 'lucide-react';
 import { useSiteData } from '../context/DataContext';
-import { formatDate, todayISO } from '../lib/utils';
+import { getAdmissionDocumentUrl } from '../lib/schoolApi';
+import { formatDate, initials, todayISO } from '../lib/utils';
 import type { ReportCardData } from '../lib/results';
 
 export function ReportCard({
@@ -20,6 +22,25 @@ export function ReportCard({
   const attendanceText = hasAttendance
     ? `${data.attendance.present} present · ${data.attendance.absent} absent · ${data.attendance.late} late`
     : '—';
+  const [photoUrl, setPhotoUrl] = useState<string | null>(data.passportUrl || null);
+
+  useEffect(() => {
+    let active = true;
+    if (data.passportUrl) {
+      setPhotoUrl(data.passportUrl);
+      return;
+    }
+    if (!data.passportPath) {
+      setPhotoUrl(null);
+      return;
+    }
+    void getAdmissionDocumentUrl(data.passportPath, 3600).then((url) => {
+      if (active) setPhotoUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [data.passportUrl, data.passportPath]);
 
   return (
     <div className="report-shell">
@@ -84,8 +105,15 @@ export function ReportCard({
               <div><span>School Closed</span><strong>—</strong></div>
               <div><span>Next Term Begins</span><strong>—</strong></div>
             </div>
-            <div className="report-photo" aria-label="Student photograph placeholder">
-              <span>Student Photo</span>
+            <div className="report-photo" aria-label={photoUrl ? `Passport photograph of ${data.studentName}` : 'Student photograph placeholder'}>
+              {photoUrl ? (
+                <img src={photoUrl} alt={data.studentName} />
+              ) : (
+                <span className="report-photo__fallback">
+                  <strong>{initials(data.studentName)}</strong>
+                  <small>Passport</small>
+                </span>
+              )}
             </div>
           </section>
 

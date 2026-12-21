@@ -59,7 +59,7 @@ export function AdminLoginPage() {
 
   return (
     <>
-      <Seo title="Staff Login" description="Secure staff login for the FAZAD International Model School administration dashboard." />
+      <Seo title="Staff Login" description="Secure staff login for the FAZAD INTERNATIONAL MODEL SCHOOL administration dashboard." />
       <div className="admin-login">
         <section className="admin-login__aside" aria-label="School administration information">
           <div className="admin-login__aside-inner">
@@ -69,7 +69,7 @@ export function AdminLoginPage() {
               </span>
               <span className="brand__text">
                 <span className="brand__name">FAZAD</span>
-                <span className="brand__sub">International Model School</span>
+                <span className="brand__sub">INTERNATIONAL MODEL SCHOOL</span>
               </span>
             </Link>
 

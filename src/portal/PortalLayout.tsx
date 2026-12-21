@@ -36,6 +36,7 @@ const STUDENT_NAV = [
   { to: '/portal/assignments', label: 'Assignments', Icon: BookOpenCheck, end: false },
   { to: '/portal/id-cards', label: 'My ID Card', Icon: CreditCard, end: false },
   { to: '/portal/messages', label: 'Messages', Icon: Mail, end: false },
+  { to: '/exam', label: 'Online Exam', Icon: ClipboardCheck, end: false },
   { to: '/fees', label: 'Fees & Receipts', Icon: Receipt, end: false },
 ];
 
@@ -86,7 +87,7 @@ export function PortalLayout() {
 
   return (
     <div className="admin-shell portal-shell">
-      <Seo title={`${pageTitle} | ${isTeacher ? 'Teacher' : 'Student'} Portal`} description="FAZAD International Model School portal." />
+      <Seo title={`${pageTitle} | ${isTeacher ? 'Teacher' : 'Student'} Portal`} description="FAZAD INTERNATIONAL MODEL SCHOOL portal." />
       {sidebarOpen && (
         <button type="button" className="admin-sidebar-backdrop" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />
       )}

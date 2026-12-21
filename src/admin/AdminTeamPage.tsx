@@ -157,7 +157,7 @@ export function AdminTeamPage() {
       email: '',
       role: defaultRole,
       classLevel: defaultRole === 'student' ? SCHOOL_CLASSES[0] : '',
-      admissionNumber: defaultRole === 'student' ? generateAdmissionNumber() : '',
+      admissionNumber: defaultRole === 'student' ? generateAdmissionNumber(SCHOOL_CLASSES[0]) : '',
       password: generatePortalPassword(12),
     });
     setCreateOpen(true);
@@ -168,7 +168,7 @@ export function AdminTeamPage() {
       ...current,
       role,
       admissionNumber:
-        role === 'student' ? current.admissionNumber || generateAdmissionNumber() : '',
+        role === 'student' ? current.admissionNumber || generateAdmissionNumber(current.classLevel) : '',
       classLevel: role === 'student' || role === 'teacher' ? current.classLevel : '',
     }));
   };
@@ -318,7 +318,7 @@ export function AdminTeamPage() {
 
   const formatCredentialsBundle = (cred: CreatedCredentials) => {
     const lines = [
-      `FAZAD International Model School — Portal Login`,
+      `FAZAD INTERNATIONAL MODEL SCHOOL — Portal Login`,
       `Name: ${cred.fullName}`,
       `Role: ${ROLE_LABELS[cred.role]}`,
       `Email: ${cred.email}`,
@@ -641,12 +641,12 @@ export function AdminTeamPage() {
                             onChange={(event) =>
                               setCreateForm((c) => ({ ...c, admissionNumber: event.target.value.toUpperCase() }))
                             }
-                            placeholder="FAZAD/2026/1001"
+                            placeholder="FIMS/JSS1A/2026/0001"
                           />
                           <button
                             type="button"
                             className="btn btn--outline-navy btn--sm"
-                            onClick={() => setCreateForm((c) => ({ ...c, admissionNumber: generateAdmissionNumber() }))}
+                            onClick={() => setCreateForm((c) => ({ ...c, admissionNumber: generateAdmissionNumber(c.classLevel) }))}
                             title="Generate admission number"
                           >
                             <RefreshCw size={14} aria-hidden="true" />

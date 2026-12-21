@@ -72,7 +72,7 @@ export function NoticeboardPage() {
     <>
       <Seo
         title="Noticeboard"
-        description="Read current notices for students and parents at FAZAD International Model School."
+        description="Read current notices for students and parents at FAZAD INTERNATIONAL MODEL SCHOOL."
         image={content.banners.noticeboard || '/images/campus.webp'}
       />
       <PageHero

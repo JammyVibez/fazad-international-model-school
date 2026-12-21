@@ -124,7 +124,7 @@ export function MarketplacePage() {
     <>
       <Seo
         title="School Store"
-        description="Browse school uniforms, books, stationery and accessories at the FAZAD International Model School store and reserve items for pickup."
+        description="Browse school uniforms, books, stationery and accessories at the FAZAD INTERNATIONAL MODEL SCHOOL store and reserve items for pickup."
         image={content.banners.marketplace || '/images/campus.webp'}
       />
       <PageHero

@@ -31,7 +31,7 @@ export function AboutPage() {
     <>
       <Seo
         title="About Us"
-        description="Learn about FAZAD International Model School in Tafa LGA, Niger State: our vision, mission, core values, educational philosophy, facilities and leadership."
+        description="Learn about FAZAD INTERNATIONAL MODEL SCHOOL in Tafa LGA, Niger State: our vision, mission, core values, educational philosophy, facilities and leadership."
         image={content.banners.about || '/images/campus.webp'}
       />
       <PageHero
